@@ -9,7 +9,9 @@ interface ProjectItem {
   title: string;
   category: string;
   description: string;
-  video: string;
+  videoMp4: string;
+  videoWebm: string;
+  poster: string;
 }
 
 const PROJECTS: ProjectItem[] = [
@@ -17,25 +19,33 @@ const PROJECTS: ProjectItem[] = [
     title: "Review • Panasonic HC-X Series",
     category: "Presentación de Producto",
     description: "Demostración técnica de equipo profesional, tomas de detalle y producción audiovisual con estándar broadcast.",
-    video: "/assets/videos/Presentacion1.webm",
+    videoMp4: "/assets/videos/showcase/presentacion-1.mp4",
+    videoWebm: "/assets/videos/showcase/presentacion-1.webm",
+    poster: "/assets/videos/showcase/presentacion-1.jpg",
   },
   {
     title: "The Power of Music • Podcast",
     category: "Podcast & Talk Shows",
     description: "Grabación multicámara en set acústico, captura de audio profesional y contenido serializado para streaming.",
-    video: "/assets/videos/Podcast .webm",
+    videoMp4: "/assets/videos/showcase/podcast-1.mp4",
+    videoWebm: "/assets/videos/showcase/podcast-1.webm",
+    poster: "/assets/videos/showcase/podcast-1.jpg",
   },
   {
     title: "Comercial Inmobiliario & Dron",
     category: "Publicidad Inmobiliaria",
     description: "Tomas aéreas cinematográficas en 4K, recorrido de locaciones y piezas comerciales orientadas a conversión.",
-    video: "/assets/videos/publicidad1.webm",
+    videoMp4: "/assets/videos/showcase/publicidad-1.mp4",
+    videoWebm: "/assets/videos/showcase/publicidad-1.webm",
+    poster: "/assets/videos/showcase/publicidad-1.jpg",
   },
   {
     title: "Contenido para Redes Sociales",
     category: "Estrategia para Redes",
     description: "Cápsulas dinámicas con presentador en estudio y gráficos en pantalla diseñados para maximizar retención digital.",
-    video: "/assets/videos/Presentacion2.webm",
+    videoMp4: "/assets/videos/showcase/presentacion-2.mp4",
+    videoWebm: "/assets/videos/showcase/presentacion-2.webm",
+    poster: "/assets/videos/showcase/presentacion-2.jpg",
   },
 ];
 
@@ -87,24 +97,48 @@ export function Showcase() {
 // ═════════════════════════════════════════════════════════════════════════════
 // SHOWCASE CARD COMPONENT (Clean Video + External Metadata in Light Mode)
 // ═════════════════════════════════════════════════════════════════════════════
+let activeVideo: HTMLVideoElement | null = null;
+
+function claimPlayback(el: HTMLVideoElement | null) {
+  if (!el) return;
+  if (activeVideo && activeVideo !== el) activeVideo.pause();
+  activeVideo = el;
+  el.play().catch(() => {});
+}
+
+function releasePlayback(el: HTMLVideoElement | null) {
+  if (el && activeVideo === el) {
+    el.pause();
+    activeVideo = null;
+  }
+}
+
 function ShowcaseVideoCard({ project }: { project: ProjectItem }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
-    if (!containerRef.current) return;
+    const container = containerRef.current;
+    const video = videoRef.current;
+    if (!container || !video) return;
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting) {
-          videoRef.current?.play().catch(() => {});
+        if (entry.isIntersecting && entry.intersectionRatio >= 0.6) {
+          claimPlayback(video);
         } else {
-          videoRef.current?.pause();
+          releasePlayback(video);
         }
       },
-      { rootMargin: "150px" }
+      { threshold: [0, 0.6, 1] }
     );
-    observer.observe(containerRef.current);
-    return () => observer.disconnect();
+    observer.observe(container);
+    return () => {
+      observer.disconnect();
+      releasePlayback(video);
+    };
   }, []);
 
   return (
@@ -115,16 +149,20 @@ function ShowcaseVideoCard({ project }: { project: ProjectItem }) {
       {/* Clean, Unobstructed Video Container */}
       <div className="relative w-full aspect-video overflow-hidden bg-neutral-900">
         
-        {/* Autoplaying Loop Muted Widescreen Video - Preloaded metadata and played when intersecting */}
+        {/* Autoplaying Loop Muted Widescreen Video - Poster first, one active card at a time */}
         <video
           ref={videoRef}
-          src={project.video}
+          poster={project.poster}
           loop
           muted
           playsInline
-          preload="metadata"
+          disableRemotePlayback
+          preload="none"
           className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.02]"
-        />
+        >
+          <source src={project.videoWebm} type="video/webm" />
+          <source src={project.videoMp4} type="video/mp4" />
+        </video>
 
         {/* Top-Right Architectural Corner SVG Bracket */}
         <svg

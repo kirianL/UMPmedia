@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState, useEffect, useLayoutEffect, useRef, useMemo } from "react";
-import { motion, useReducedMotion, useScroll, useMotionValueEvent } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { usePathname } from "next/navigation";
 import { AnimatedLogo } from "@/components/ui/animated-logo";
 import { SlotButton } from "@/components/ui/slot-button";
@@ -28,7 +28,8 @@ export function Header() {
   const [isOpen, setIsOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const pathname = usePathname();
-  const { scrollY } = useScroll();
+  const reduce = useReducedMotion();
+  const scrolledRef = useRef(false);
 
   // Dynamic page theme color for iOS notch / status bar
   const pageThemeColor = useMemo(() => {
@@ -40,16 +41,17 @@ export function Header() {
 
   const activeThemeColor = isOpen ? "#0c0c0c" : pageThemeColor;
 
-  const [isVisible, setIsVisible] = useState(true);
-  const lastScrollYRef = useRef(0);
-
   useEffect(() => {
-    lastScrollYRef.current = window.scrollY;
+    const apply = () => {
+      const next = window.scrollY > 50;
+      if (next === scrolledRef.current) return;
+      scrolledRef.current = next;
+      setIsScrolled(next);
+    };
+    apply();
+    window.addEventListener("scroll", apply, { passive: true });
+    return () => window.removeEventListener("scroll", apply);
   }, []);
-
-  useMotionValueEvent(scrollY, "change", (latest) => {
-    setIsScrolled(latest > 50);
-  });
 
   useEffect(() => {
     const handleResize = () => {
@@ -77,36 +79,15 @@ export function Header() {
   return (
     <>
       <motion.header
-        initial={{ y: -80, opacity: 0 }}
-        animate={{
-          y: isOpen || isVisible ? 0 : -120,
-          opacity: isOpen || isVisible ? 1 : 0,
-          backgroundColor: isOpen
-            ? "#0c0c0c"
-            : isScrolled
-            ? "#f6f6f3"
-            : "transparent",
-          borderColor: isScrolled && !isOpen
-            ? "rgba(0,0,0,0.08)"
-            : "rgba(0,0,0,0)",
-          backdropFilter: isScrolled && !isOpen
-            ? "blur(0px)"
-            : "blur(0px)",
-        }}
+        initial={reduce ? { y: 0, opacity: 1 } : { y: -80, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
         transition={{
           y: { duration: 0.3, ease: [0.23, 1, 0.32, 1] },
-          opacity: { duration: 0.2 },
-          backgroundColor: { duration: 0.4, ease: [0.32, 0.72, 0, 1] },
-          borderColor: { duration: 0.3, ease: [0.23, 1, 0.32, 1] },
-          backdropFilter: { duration: 0.3, ease: [0.23, 1, 0.32, 1] },
+          opacity: { duration: 0.2, ease: [0.23, 1, 0.32, 1] },
         }}
-        style={{
-          borderBottomWidth: "1px",
-          borderStyle: "solid",
-          transform: "translate3d(0, 0, 0)",
-          willChange: "transform",
-        }}
-        className="fixed top-0 left-0 right-0 z-[99999] flex items-center justify-between px-6 md:px-14 pt-[calc(1.25rem+env(safe-area-inset-top))] pb-4 md:py-4"
+        data-scrolled={isScrolled ? "true" : undefined}
+        data-open={isOpen ? "true" : undefined}
+        className="site-header fixed top-0 left-0 right-0 z-[99999] flex items-center justify-between px-6 md:px-14 pt-[calc(1.25rem+env(safe-area-inset-top))] pb-4 md:py-4"
       >
         {/* Logo */}
         <Link href="/" className="z-50 relative flex items-center w-[105px] h-[30px] md:w-[120px] md:h-[34px] transition-transform duration-160 ease-out active:scale-[0.97]" suppressHydrationWarning>

@@ -133,51 +133,84 @@ export function NewsDetailContent({ article }: NewsDetailContentProps) {
   useEffect(() => {
     if (tocItems.length === 0) return;
 
-    const handleScroll = () => {
-      const triggerY = window.scrollY + 220;
-      let currentActive = "";
-      const completed = new Set<string>();
+    const offsets = new Map<string, number>();
+    let rafId = 0;
 
-      for (let i = 0; i < tocItems.length; i++) {
-        const item = tocItems[i];
+    // Measure section offsets outside the scroll handler (no layout reads per frame)
+    const measure = () => {
+      offsets.clear();
+      for (const item of tocItems) {
         const el = document.getElementById(item.id);
         if (!el) continue;
-
-        const top = el.getBoundingClientRect().top + window.scrollY;
-
-        if (triggerY >= top) {
-          currentActive = item.id;
-          for (let j = 0; j < i; j++) {
-            completed.add(tocItems[j].id);
-          }
-        }
+        offsets.set(item.id, el.getBoundingClientRect().top + window.scrollY);
       }
+    };
 
-      // If at bottom of page, mark all completed
-      if (
+    const update = () => {
+      const triggerY = window.scrollY + 220;
+      let activeIndex = -1;
+
+      tocItems.forEach((item, i) => {
+        const top = offsets.get(item.id);
+        if (top !== undefined && triggerY >= top) activeIndex = i;
+      });
+
+      const nearBottom =
         window.innerHeight + window.scrollY >=
-        document.documentElement.scrollHeight - 250
-      ) {
-        tocItems.forEach((it) => completed.add(it.id));
-        if (tocItems.length > 0) {
-          currentActive = tocItems[tocItems.length - 1].id;
-        }
-      }
+        document.documentElement.scrollHeight - 250;
 
-      const nextActive =
-        currentActive || (tocItems.length > 0 ? tocItems[0].id : "");
+      // Bottom of page counts every section as completed
+      if (nearBottom) activeIndex = tocItems.length - 1;
+
+      const nextActive = tocItems[Math.max(activeIndex, 0)].id;
       setActiveSection((prev) => (prev === nextActive ? prev : nextActive));
+
+      // Completed = sections above the active one; all of them at the bottom
+      const nextCompleted = new Set(
+        (nearBottom ? tocItems : tocItems.slice(0, Math.max(activeIndex, 0))).map(
+          (it) => it.id
+        )
+      );
       setCompletedSections((prev) => {
-        if (prev.size === completed.size && [...completed].every((id) => prev.has(id))) {
+        if (
+          prev.size === nextCompleted.size &&
+          [...nextCompleted].every((id) => prev.has(id))
+        ) {
           return prev;
         }
-        return completed;
+        return nextCompleted;
       });
     };
 
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    handleScroll();
-    return () => window.removeEventListener("scroll", handleScroll);
+    const onScroll = () => {
+      if (rafId) return;
+      rafId = requestAnimationFrame(() => {
+        rafId = 0;
+        update();
+      });
+    };
+
+    const onReflow = () => {
+      measure();
+      onScroll();
+    };
+
+    measure();
+    update();
+
+    const body = document.getElementById("article-body");
+    const observer = body ? new ResizeObserver(onReflow) : null;
+    if (body && observer) observer.observe(body);
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onReflow);
+
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      observer?.disconnect();
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onReflow);
+    };
   }, [tocItems]);
 
   const scrollToSection = (id: string) => {
@@ -476,6 +509,7 @@ export function NewsDetailContent({ article }: NewsDetailContentProps) {
 
               {/* Standard Article Body */}
               <div
+                id="article-body"
                 className="prose prose-neutral max-w-none text-neutral-700 leading-relaxed text-base sm:text-[17px] prose-p:my-5 prose-headings:font-black prose-headings:uppercase prose-headings:tracking-tight prose-headings:text-neutral-950 prose-a:text-emerald-700 prose-a:font-semibold hover:prose-a:underline"
                 dangerouslySetInnerHTML={{ __html: processedHtml }}
               />

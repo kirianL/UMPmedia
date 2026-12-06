@@ -4,14 +4,14 @@ import { motion } from "framer-motion";
 import { SlotButton } from "@/components/ui/slot-button";
 
 const CLIENT_LOGOS = [
-  { name: "Caribeños", src: "/assets/LogosHero/Caribenos.png", invert: true },
-  { name: "DN Express", src: "/assets/LogosHero/DnExpress.png" },
-  { name: "Bufete Morgan JM", src: "/assets/LogosHero/JM.png" },
-  { name: "Neon Party", src: "/assets/LogosHero/NeonParty.png" },
-  { name: "Dra. Jeinnel Newball", src: "/assets/LogosHero/Newball.png" },
-  { name: "Pollo Kerrico", src: "/assets/LogosHero/PolloKerrico.png" },
-  { name: "Sazón Colombiano", src: "/assets/LogosHero/SazonColombiano.png" },
-  { name: "Soda El Patty", src: "/assets/LogosHero/SodaElpatty.png" },
+  { name: "Caribeños", src: "/assets/LogosHero/opt/Caribenos.png", width: 573, height: 216, invert: true },
+  { name: "DN Express", src: "/assets/LogosHero/opt/DnExpress.png", width: 378, height: 216 },
+  { name: "Bufete Morgan JM", src: "/assets/LogosHero/opt/JM.png", width: 245, height: 216 },
+  { name: "Neon Party", src: "/assets/LogosHero/opt/NeonParty.png", width: 231, height: 216 },
+  { name: "Dra. Jeinnel Newball", src: "/assets/LogosHero/opt/Newball.png", width: 221, height: 216 },
+  { name: "Pollo Kerrico", src: "/assets/LogosHero/opt/PolloKerrico.png", width: 171, height: 216 },
+  { name: "Sazón Colombiano", src: "/assets/LogosHero/opt/SazonColombiano.png", width: 223, height: 216 },
+  { name: "Soda El Patty", src: "/assets/LogosHero/opt/SodaElpatty.png", width: 335, height: 216 },
 ];
 
 export function Hero() {
@@ -134,10 +134,13 @@ export function Hero() {
                 <img
                   src={brand.src}
                   alt={brand.name}
+                  width={brand.width}
+                  height={brand.height}
                   className={`h-9 sm:h-11 md:h-12 lg:h-13 w-auto max-w-[130px] sm:max-w-[160px] md:max-w-[190px] object-contain select-none pointer-events-none grayscale contrast-125 opacity-70 group-hover:opacity-100 group-hover:grayscale-0 transition-all duration-300 ${
                     brand.invert ? "invert" : ""
                   }`}
                   loading={i < 16 ? "eager" : "lazy"}
+                  decoding="async"
                 />
               </div>
             ))}

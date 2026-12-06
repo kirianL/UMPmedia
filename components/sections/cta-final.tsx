@@ -1,13 +1,26 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { SlotButton } from "@/components/ui/slot-button";
 import { SlotText } from "slot-text/react";
 import { PiArrowRight, PiCopy, PiCheck, PiSparkle } from "react-icons/pi";
 
 export function CTAFinal() {
   const [copied, setCopied] = useState(false);
+  const [beamPaused, setBeamPaused] = useState(false);
+  const shellRef = useRef<HTMLDivElement>(null);
   const email = "fabian@ultimatemediaproductions.com";
+
+  useEffect(() => {
+    const el = shellRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setBeamPaused(!entry.isIntersecting),
+      { rootMargin: "200px" }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   const handleCopyEmail = async () => {
     try {
@@ -24,27 +37,26 @@ export function CTAFinal() {
       <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Outer Shell with Full-Bezel Traveling Emerald Beam */}
-        <div className="relative p-2 sm:p-3 md:p-4 rounded-[2.2rem] sm:rounded-[2.8rem] md:rounded-[3.5rem] overflow-hidden bg-[#eaeae6] border border-neutral-300/80 shadow-[0_10px_35px_rgba(0,0,0,0.03)]">
+        <div
+          ref={shellRef}
+          className="relative p-2 sm:p-3 md:p-4 rounded-[2.2rem] sm:rounded-[2.8rem] md:rounded-[3.5rem] overflow-hidden bg-[#eaeae6] border border-neutral-300/80 shadow-[0_10px_35px_rgba(0,0,0,0.03)]"
+        >
           
           {/* Subtle green ambient tint */}
           <div className="absolute inset-0 bg-emerald-500/[0.04] pointer-events-none" />
 
           {/* Diffused Glow Beam (spreads through the entire gray bezel) */}
-          <div 
-            className="absolute -inset-[180%] pointer-events-none opacity-85 blur-md will-change-transform"
-            style={{
-              animation: "spin 15s linear infinite",
-              background: "conic-gradient(from 0deg at 50% 50%, transparent 0deg, transparent 230deg, rgba(16, 185, 129, 0.25) 260deg, rgba(16, 185, 129, 0.85) 315deg, #10b981 345deg, #059669 358deg, transparent 360deg)"
-            }}
+          <div
+            className="cta-beam cta-beam--soft"
+            data-paused={beamPaused ? "true" : undefined}
+            aria-hidden
           />
 
           {/* Sharp Core Light Beam (travels directly through the bezel track) */}
-          <div 
-            className="absolute -inset-[180%] pointer-events-none opacity-95 will-change-transform"
-            style={{
-              animation: "spin 15s linear infinite",
-              background: "conic-gradient(from 0deg at 50% 50%, transparent 0deg, transparent 250deg, rgba(16, 185, 129, 0.4) 280deg, #34d399 330deg, #10b981 350deg, #059669 358deg, transparent 360deg)"
-            }}
+          <div
+            className="cta-beam cta-beam--core"
+            data-paused={beamPaused ? "true" : undefined}
+            aria-hidden
           />
 
           {/* Inner Container / Focal Card (Solid White Center) */}

@@ -266,6 +266,82 @@
   .animate-marquee-smooth:hover {
     animation-play-state: paused;
   }
+
+  /* CTA bezel beam: gradient already soft, no filter. Paused off screen. */
+  .cta-beam {
+    position: absolute;
+    inset: -25%;
+    pointer-events: none;
+    transform: translate3d(0, 0, 0);
+    animation: cta-beam-spin 15s linear infinite;
+    animation-play-state: running;
+  }
+
+  .cta-beam--soft {
+    opacity: 0.85;
+    background: conic-gradient(
+      from 0deg at 50% 50%,
+      transparent 0deg,
+      transparent 230deg,
+      rgba(16, 185, 129, 0.18) 255deg,
+      rgba(16, 185, 129, 0.45) 285deg,
+      rgba(16, 185, 129, 0.7) 315deg,
+      rgba(16, 185, 129, 0.35) 340deg,
+      transparent 360deg
+    );
+  }
+
+  .cta-beam--core {
+    opacity: 0.95;
+    background: conic-gradient(
+      from 0deg at 50% 50%,
+      transparent 0deg,
+      transparent 250deg,
+      rgba(16, 185, 129, 0.25) 275deg,
+      #34d399 325deg,
+      #10b981 348deg,
+      #059669 358deg,
+      transparent 360deg
+    );
+  }
+
+  .cta-beam[data-paused="true"] {
+    animation-play-state: paused;
+  }
+
+  @keyframes cta-beam-spin {
+    from {
+      transform: translate3d(0, 0, 0) rotate(0deg);
+    }
+    to {
+      transform: translate3d(0, 0, 0) rotate(360deg);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cta-beam {
+      animation: none;
+    }
+  }
+}
+
+/* Fixed header: colour changes are CSS-only so scrolling stays off the React path. */
+.site-header {
+  border-bottom: 1px solid transparent;
+  transition:
+    background-color 300ms var(--ease-out),
+    border-color 300ms var(--ease-out);
+}
+
+.site-header[data-scrolled="true"] {
+  background-color: #f6f6f3;
+  border-bottom-color: rgba(0, 0, 0, 0.08);
+}
+
+/* Must come after [data-scrolled] so the open menu always wins. */
+.site-header[data-open="true"] {
+  background-color: #0c0c0c;
+  border-bottom-color: transparent;
 }
 
 /* Mobile hamburger: curtain reveals from the header, same path on close.

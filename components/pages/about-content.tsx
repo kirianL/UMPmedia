@@ -393,34 +393,34 @@ export function AboutContent() {
                 {[
                   { 
                     name: "DN Express", 
-                    src: "/assets/LogosHero/DnExpress.png",
+                    src: "/assets/LogosHero/opt/DnExpress.png",
                     imgClass: "max-h-16 sm:max-h-24 max-w-[130px] sm:max-w-[220px]"
                   },
                   { 
                     name: "Grupo Caribeños", 
-                    src: "/assets/LogosHero/Caribenos.png", 
+                    src: "/assets/LogosHero/opt/Caribenos.png", 
                     invertDark: true,
                     // Optical sizing: wide landscape text needs controlled width so it doesn't touch borders on mobile
                     imgClass: "max-h-10 xs:max-h-12 sm:max-h-16 md:max-h-20 max-w-[105px] xs:max-w-[120px] sm:max-w-[180px] md:max-w-[210px] px-1"
                   },
                   { 
                     name: "Bufete Morgan JM", 
-                    src: "/assets/LogosHero/JM.png",
+                    src: "/assets/LogosHero/opt/JM.png",
                     imgClass: "max-h-16 sm:max-h-24 max-w-[120px] sm:max-w-[200px]"
                   },
                   { 
                     name: "Sazón Colombiano", 
-                    src: "/assets/LogosHero/SazonColombiano.png",
+                    src: "/assets/LogosHero/opt/SazonColombiano.png",
                     imgClass: "max-h-16 sm:max-h-24 max-w-[120px] sm:max-w-[200px]"
                   },
                   { 
                     name: "Dra. Jeinnel Newball", 
-                    src: "/assets/LogosHero/Newball.png",
+                    src: "/assets/LogosHero/opt/Newball.png",
                     imgClass: "max-h-16 sm:max-h-24 max-w-[120px] sm:max-w-[200px]"
                   },
                   { 
                     name: "Soda El Patty", 
-                    src: "/assets/LogosHero/SodaElpatty.png",
+                    src: "/assets/LogosHero/opt/SodaElpatty.png",
                     imgClass: "max-h-16 sm:max-h-24 max-w-[130px] sm:max-w-[210px]"
                   },
                 ].map((client, i) => (
