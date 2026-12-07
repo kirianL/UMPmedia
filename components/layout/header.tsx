@@ -6,23 +6,25 @@ import { motion, useReducedMotion } from "framer-motion";
 import { usePathname } from "next/navigation";
 import { AnimatedLogo } from "@/components/ui/animated-logo";
 import { SlotButton } from "@/components/ui/slot-button";
+import { LanguageToggle } from "@/components/ui/language-toggle";
+import { useLanguage } from "@/components/providers/language-provider";
 
 const NAV_LINKS = [
-  { href: "/", label: "Inicio" },
-  { href: "/portfolio", label: "Portafolio" },
-  { href: "/services", label: "Servicios" },
-  { href: "/about", label: "Nosotros" },
-  { href: "/news", label: "Noticias" },
-];
+  { href: "/", key: "home" },
+  { href: "/portfolio", key: "portfolio" },
+  { href: "/services", key: "services" },
+  { href: "/about", key: "about" },
+  { href: "/news", key: "news" },
+] as const;
 
 const MOBILE_LINKS = [
-  { href: "/", label: "Inicio" },
-  { href: "/portfolio", label: "Portafolio" },
-  { href: "/services", label: "Servicios" },
-  { href: "/about", label: "Nosotros" },
-  { href: "/news", label: "Noticias" },
-  { href: "/contact", label: "Contacto" },
-];
+  { href: "/", key: "home" },
+  { href: "/portfolio", key: "portfolio" },
+  { href: "/services", key: "services" },
+  { href: "/about", key: "about" },
+  { href: "/news", key: "news" },
+  { href: "/contact", key: "contact" },
+] as const;
 
 export function Header() {
   const [isOpen, setIsOpen] = useState(false);
@@ -30,6 +32,7 @@ export function Header() {
   const pathname = usePathname();
   const reduce = useReducedMotion();
   const scrolledRef = useRef(false);
+  const { t } = useLanguage();
 
   // Dynamic page theme color for iOS notch / status bar
   const pageThemeColor = useMemo(() => {
@@ -102,13 +105,14 @@ export function Header() {
         {/* Desktop centre links (perfectly centered to the viewport) */}
         <DesktopNav pathname={pathname} />
 
-        {/* Right: Contact link + CTA button */}
+        {/* Right: Language toggle + Contact link + CTA button */}
         <div className="hidden md:flex items-center gap-4 z-50">
+          <LanguageToggle />
           <Link
             href="/contact"
             className="text-xs font-medium text-neutral-600 hover:text-neutral-950 transition-colors"
           >
-            Contacto
+            {t.nav.contact}
           </Link>
           <SlotButton
             href="/contact"
@@ -116,7 +120,7 @@ export function Header() {
             size="sm"
             className="rounded-full bg-neutral-950 text-white hover:bg-neutral-800 font-medium text-xs shadow-xs px-4 py-2"
           >
-            Cotizar proyecto
+            {t.nav.quote}
           </SlotButton>
         </div>
 
@@ -130,7 +134,7 @@ export function Header() {
             transition:
               "color 200ms var(--ease-out), transform 160ms var(--ease-out)",
           }}
-          aria-label={isOpen ? "Cerrar menú" : "Abrir menú"}
+          aria-label={isOpen ? t.nav.closeMenu : t.nav.openMenu}
           aria-expanded={isOpen}
           aria-controls="mobile-menu"
         >
@@ -171,6 +175,7 @@ export function Header() {
 function DesktopNav({ pathname }: { pathname: string }) {
   const navRef = useRef<HTMLElement>(null);
   const shouldReduceMotion = useReducedMotion();
+  const { t, locale } = useLanguage();
   const [pill, setPill] = useState({ x: 0, width: 0, ready: false });
 
   useLayoutEffect(() => {
@@ -194,7 +199,7 @@ function DesktopNav({ pathname }: { pathname: string }) {
     const observer = new ResizeObserver(measure);
     observer.observe(nav);
     return () => observer.disconnect();
-  }, [pathname]);
+  }, [pathname, locale]);
 
   return (
     <nav
@@ -230,12 +235,12 @@ function DesktopNav({ pathname }: { pathname: string }) {
             key={link.href}
             href={link.href}
             data-active={isActive ? "true" : undefined}
-            className="relative z-10 flex h-full items-center justify-center rounded-full px-3.5 text-xs font-medium tracking-tight transition-colors duration-150 select-none"
+            className="relative z-10 flex h-full items-center justify-center rounded-full px-3.5 text-xs font-medium tracking-tight transition-[color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950 select-none"
             style={{
               color: isActive ? "#0a0a0a" : "#666666",
             }}
           >
-            {link.label}
+            {t.nav[link.key]}
           </Link>
         );
       })}
@@ -250,6 +255,8 @@ function MobileMenu({
   isOpen: boolean;
   onClose: () => void;
 }) {
+  const { t } = useLanguage();
+
   useEffect(() => {
     if (!isOpen) return;
     const originalOverflow = document.body.style.overflow;
@@ -277,12 +284,13 @@ function MobileMenu({
               tabIndex={isOpen ? 0 : -1}
               className="block text-center font-bold text-white tracking-tight text-2xl sm:text-3xl transition-colors duration-200 hover:text-emerald-400"
             >
-              {link.label}
+              {t.nav[link.key]}
             </Link>
           ))}
         </nav>
 
-        <div className="flex flex-col items-center gap-3 px-6">
+        <div className="flex flex-col items-center gap-4 px-6">
+          <LanguageToggle tone="dark" />
           <SlotButton
             href="/contact"
             onClick={onClose}
@@ -290,7 +298,7 @@ function MobileMenu({
             size="md"
             className="w-full max-w-xs justify-center"
           >
-            Cotizar proyecto
+            {t.nav.quote}
           </SlotButton>
         </div>
       </div>

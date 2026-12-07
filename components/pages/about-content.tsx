@@ -1,8 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { 
   PiArrowRightBold, 
   PiFilmSlateBold, 
@@ -10,104 +9,79 @@ import {
   PiWaveformBold
 } from "react-icons/pi";
 import { CTAFinal } from "@/components/sections/cta-final";
+import { PageHeader } from "@/components/ui/page-header";
 import { TextMotion } from "@/components/ui/text-motion";
 import { SlotButton } from "@/components/ui/slot-button";
+import { useLanguage } from "@/components/providers/language-provider";
 
-const fadeUpVariants = {
-  hidden: { opacity: 0, y: 14 },
-  visible: (i: number) => ({
-    opacity: 1,
-    y: 0,
-    transition: {
-      duration: 0.45,
-      delay: i * 0.05,
-      ease: [0.23, 1, 0.32, 1] as const,
-    },
-  }),
-};
+const TEAM_IMAGES = [
+  "/assets/images/Team/Fabian.jpg",
+  "/assets/images/Team/Kirian.jpg",
+  "/assets/images/Team/Eymar.jpg",
+];
+
+const PRINCIPLE_ICONS = [PiFilmSlateBold, PiSparkleBold, PiWaveformBold];
 
 export function AboutContent() {
+  const { t, locale } = useLanguage();
+  const shouldReduceMotion = useReducedMotion();
+  const p = t.aboutPage;
+  const approachHighlights =
+    locale === "en"
+      ? [
+          "directly",
+          "strategically",
+          "closely",
+          "creativity",
+          "technology",
+          "production",
+          "purpose",
+          "authentic",
+        ]
+      : [
+          "directa",
+          "estratégica",
+          "cercana",
+          "creatividad",
+          "tecnología",
+          "producción",
+          "propósito",
+          "auténticos",
+        ];
+
   return (
     <div className="min-h-screen bg-[#f6f6f3] text-neutral-900 selection:bg-neutral-950 selection:text-white">
       
-      {/* 1. Header Section matching Fabrica Studio reference */}
-      <section className="pt-36 sm:pt-44 md:pt-48 pb-12 sm:pb-16">
+      <PageHeader
+        label={p.eyebrow}
+        metaRight={t.aboutTeaser.location}
+        title={p.statementBold}
+        description={
+          <>
+            <span className="font-semibold text-neutral-950">
+              {p.statementRest}
+            </span>{" "}
+            {p.intro}
+          </>
+        }
+      />
+
+      {/* 2. Large Hero Banner Photo */}
+      <section className="pt-2 pb-12 sm:pt-4 sm:pb-16">
         <div className="max-w-[1360px] mx-auto px-6 sm:px-8 lg:px-12">
-          
-          {/* Main Giant Display Headline with Masked Text Motion Reveal */}
-          <div className="overflow-hidden mb-12 sm:mb-16">
-            <motion.h1
-              initial={{ y: 16, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              transition={{
-                duration: 0.5,
-                ease: [0.23, 1, 0.32, 1],
-              }}
-              className="text-6xl sm:text-7xl md:text-8xl lg:text-[7.2rem] font-bold tracking-tight text-neutral-950 block"
-            >
-              Nosotros.
-            </motion.h1>
-          </div>
-
-          {/* 3-Part Subtitle Row with Staggered Text Motion */}
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-14 items-start mb-12 sm:mb-16">
-            
-            {/* Left Col: Category label */}
-            <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.35, delay: 0.05, ease: [0.23, 1, 0.32, 1] }}
-              className="md:col-span-2 flex items-center"
-            >
-              <span className="text-xs font-mono uppercase tracking-wider text-neutral-500 font-semibold select-none">
-                Sobre nosotros
-              </span>
-            </motion.div>
-
-            {/* Center Col: Two-tone bold statement + Vision Copy */}
-            <motion.div
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.4, delay: 0.1, ease: [0.23, 1, 0.32, 1] }}
-              className="md:col-span-6 lg:col-span-6 space-y-4"
-            >
-              <p className="text-xl sm:text-2xl md:text-[1.65rem] font-normal leading-snug tracking-tight text-neutral-500">
-                <span className="font-bold text-neutral-950">Nacimos en Limón con una idea clara:</span> crear desde aquí para llegar mucho más lejos.
-              </p>
-
-              <p className="text-sm sm:text-base text-neutral-600 leading-relaxed pt-1">
-                Somos un estudio creativo que combina producción audiovisual, contenido digital y soluciones digitales para convertir ideas en proyectos que conectan con las personas y generan impacto.
-              </p>
-            </motion.div>
-
-            {/* Right Col: Light context description */}
-            <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.35, delay: 0.15, ease: [0.23, 1, 0.32, 1] }}
-              className="md:col-span-4 lg:col-span-4 md:pt-1"
-            >
-              <p className="text-xs sm:text-sm text-neutral-400 font-normal leading-relaxed">
-                Proyectos auténticos construidos con visión, técnica cinematográfica y propósito estratégico.
-              </p>
-            </motion.div>
-
-          </div>
-
-          {/* 2. Large Hero Banner Photo */}
           <motion.div
-            initial={{ opacity: 0, y: 14, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
+            initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
             transition={{
-              duration: 0.45,
-              delay: 0.2,
+              duration: shouldReduceMotion ? 0.16 : 0.28,
+              delay: shouldReduceMotion ? 0 : 0.08,
               ease: [0.23, 1, 0.32, 1],
             }}
             className="w-full aspect-[16/9] sm:aspect-[21/9] md:aspect-[2.3/1] rounded-3xl md:rounded-[2.5rem] overflow-hidden relative shadow-xs bg-neutral-900 border border-neutral-200/80"
           >
             <Image
               src="/assets/Footer.jpeg"
-              alt="Ultimate Media Productions Cinema Rig"
+              alt={p.bannerAlt}
               fill
               priority
               sizes="(max-width: 1360px) 100vw, 1360px"
@@ -117,14 +91,17 @@ export function AboutContent() {
             
             <div className="absolute bottom-6 sm:bottom-8 left-6 sm:left-10 z-10 text-white space-y-1">
               <span className="text-[11px] font-mono uppercase tracking-widest text-emerald-400 font-bold block">
-                Producción Cinematográfica
+                {p.bannerEyebrow}
               </span>
               <p className="text-sm sm:text-base font-medium text-white/90">
-                Ultimate Media Productions | Estudio Audiovisual & Cobertura Nacional
+                {p.bannerTitle}
               </p>
             </div>
           </motion.div>
 
+          <p className="mt-4 max-w-2xl text-xs leading-relaxed text-neutral-500 sm:text-sm">
+            {p.context}
+          </p>
         </div>
       </section>
 
@@ -143,15 +120,15 @@ export function AboutContent() {
               className="lg:col-span-7 space-y-6"
             >
               <span className="text-xs font-mono uppercase tracking-widest text-neutral-400 font-semibold block">
-                Trayectoria & Origen
+                {p.storyEyebrow}
               </span>
 
               <p className="text-xl sm:text-2xl font-normal text-neutral-900 leading-relaxed">
-                Durante nuestro camino hemos trabajado para dar visibilidad al talento, las historias y las iniciativas de Limón, llevando la identidad de nuestra provincia a nuevos espacios y demostrando que desde el Caribe también se pueden crear proyectos con visión, calidad y alcance.
+                {p.storyLead}
               </p>
 
               <p className="text-base sm:text-lg text-neutral-500 font-normal leading-relaxed">
-                Hoy seguimos creciendo sin perder nuestro origen. Cada proyecto es una oportunidad para crear, conectar y dejar algo.
+                {p.storyBody}
               </p>
             </motion.div>
 
@@ -164,27 +141,11 @@ export function AboutContent() {
               className="lg:col-span-5 space-y-4"
             >
               <span className="text-xs font-mono uppercase tracking-widest text-neutral-400 font-semibold block mb-2">
-                Equipo Creativo & Fundadores
+                {p.teamEyebrow}
               </span>
 
               <div className="space-y-3">
-                {[
-                  {
-                    name: "Fabián Acuña",
-                    role: "Director General & Fundador",
-                    image: "/assets/images/Team/Fabian.jpg",
-                  },
-                  {
-                    name: "Kirian Luna",
-                    role: "Ingeniería en Sistemas & Web",
-                    image: "/assets/images/Team/Kirian.jpg",
-                  },
-                  {
-                    name: "Eymar Ortiz",
-                    role: "Producción Audiovisual & Dirección",
-                    image: "/assets/images/Team/Eymar.jpg",
-                  },
-                ].map((member, i) => (
+                {p.team.map((member, i) => (
                   <motion.div
                     key={member.name}
                     initial={{ opacity: 0, y: 10 }}
@@ -196,7 +157,7 @@ export function AboutContent() {
                     {/* Rounded Square Frame (No circle cropping) */}
                     <div className="relative w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden border border-neutral-200/80 shrink-0 bg-neutral-100 shadow-2xs">
                       <Image
-                        src={member.image}
+                        src={TEAM_IMAGES[i]}
                         alt={member.name}
                         fill
                         sizes="(max-width: 640px) 64px, 80px"
@@ -228,12 +189,7 @@ export function AboutContent() {
           
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8 md:gap-12">
             
-            {[
-              { value: "150+", label: "Producciones, rodajes y coberturas ejecutadas con éxito" },
-              { value: "30+", label: "Marcas, instituciones y creadores que confían en nosotros" },
-              { value: "98%", label: "Tasa de satisfacción y fidelidad de clientes recurrentes" },
-              { value: "4K/6K", label: "Estándar cinematográfico RAW, ACES y audio broadcast" },
-            ].map((stat, i) => (
+            {p.stats.map((stat, i) => (
               <motion.div
                 key={stat.label}
                 initial={{ opacity: 0, y: 12 }}
@@ -275,24 +231,15 @@ export function AboutContent() {
               <div className="lg:col-span-7 space-y-6 sm:space-y-7">
                 
                 <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight text-white leading-[1.15]">
-                  Hechos en Limón,{" "}
+                  {p.approachTitle}{" "}
                   <span className="text-emerald-300 font-normal italic block sm:inline">
-                    creados para el mundo
+                    {p.approachTitleAccent}
                   </span>
                 </h2>
 
                 <TextMotion
-                  text="Trabajamos de forma directa, estratégica y cercana, combinando creatividad, tecnología y producción para construir proyectos que tienen un propósito y se sienten auténticos."
-                  highlightWords={[
-                    "directa",
-                    "estratégica",
-                    "cercana",
-                    "creatividad",
-                    "tecnología",
-                    "producción",
-                    "propósito",
-                    "auténticos",
-                  ]}
+                  text={p.approachBody}
+                  highlightWords={approachHighlights}
                   highlightClass="font-bold text-white"
                   normalClass="text-emerald-200/80"
                   className="text-base sm:text-xl md:text-2xl font-normal leading-relaxed tracking-tight"
@@ -315,7 +262,7 @@ export function AboutContent() {
                     icon={<PiArrowRightBold size={13} />}
                     iconPosition="right"
                   >
-                    Ver portafolio
+                    {p.approachCta}
                   </SlotButton>
                 </motion.div>
               </div>
@@ -331,7 +278,7 @@ export function AboutContent() {
                 <div className="relative w-full max-w-[390px] sm:max-w-[460px] lg:max-w-[500px] aspect-[16/10] sm:aspect-[4/3] select-none scale-105 sm:scale-100">
                   <Image
                     src="/assets/images/CostaRica-map.PNG"
-                    alt="Mapa de Costa Rica con Limón destacado en verde"
+                    alt={p.mapAlt}
                     fill
                     sizes="(max-width: 1024px) 100vw, 500px"
                     className="object-contain drop-shadow-[0_20px_40px_rgba(0,0,0,0.5)]"
@@ -354,7 +301,7 @@ export function AboutContent() {
                   icon={<PiArrowRightBold size={13} />}
                   iconPosition="right"
                 >
-                  Ver portafolio
+                  {p.approachCta}
                 </SlotButton>
               </motion.div>
 
@@ -380,10 +327,10 @@ export function AboutContent() {
               className="lg:col-span-4 flex items-baseline gap-3"
             >
               <h2 className="text-xs sm:text-sm font-mono uppercase tracking-wider text-neutral-500 font-semibold select-none">
-                Nuestros clientes
+                {p.clientsTitle}
               </h2>
               <span className="text-xs font-mono text-neutral-400">
-                (2016–25©)
+                {p.clientsYears}
               </span>
             </motion.div>
 
@@ -470,33 +417,17 @@ export function AboutContent() {
             className="mb-10 sm:mb-12"
           >
             <span className="text-xs font-mono uppercase tracking-widest text-neutral-400 font-semibold block mb-2">
-              Nuestra Esencia
+              {p.essenceEyebrow}
             </span>
             <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-neutral-950">
-              Raíces caribeñas, estándar global.
+              {p.essenceTitle}
             </h2>
           </motion.div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
             
-            {[
-              {
-                icon: PiFilmSlateBold,
-                title: "Autenticidad radical",
-                desc: "Creamos desde lo real. Cada encuadre y relato representa fielmente a la marca y al entorno cultural del que nace, evitando clichés turísticos.",
-              },
-              {
-                icon: PiSparkleBold,
-                title: "Calidad obsesiva",
-                desc: "Cuidamos iluminación, colorimetría en espacio ACES y acústica broadcast. Si un detalle no suma al impacto final de la pieza, no se ejecuta.",
-              },
-              {
-                icon: PiWaveformBold,
-                title: "Narrativa primero",
-                desc: "La tecnología acompaña, pero la historia manda. Todo proyecto parte de una intención estratégica clara para convertir espectadores en aliados.",
-              },
-            ].map((principle, i) => {
-              const Icon = principle.icon;
+            {p.principles.map((principle, i) => {
+              const Icon = PRINCIPLE_ICONS[i] ?? PiFilmSlateBold;
               return (
                 <motion.div
                   key={principle.title}
@@ -518,7 +449,7 @@ export function AboutContent() {
                       {principle.title}
                     </h3>
                     <p className="text-xs sm:text-sm text-neutral-500 font-normal leading-relaxed">
-                      {principle.desc}
+                      {principle.description}
                     </p>
                   </div>
                 </motion.div>

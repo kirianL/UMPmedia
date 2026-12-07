@@ -1,3 +1,4 @@
+import { unstable_cache } from "next/cache";
 import { newsArticles, type NewsItem } from "@/lib/news-data";
 
 type ConvexNewsCard = {
@@ -72,7 +73,7 @@ function articleToHtml(article: ConvexNewsArticle) {
             section.imageUrl,
           )}" alt="${escapeHtml(
             section.title || "Foto de la sección",
-          )}" class="w-full h-auto object-cover" /></figure>`
+          )}" loading="lazy" decoding="async" class="w-full h-auto object-cover" /></figure>`
         : "";
       const link =
         section.linkUrl && /^https?:\/\//i.test(section.linkUrl)
@@ -114,6 +115,7 @@ async function fetchConvex<T>(path: string): Promise<T | null> {
   try {
     const response = await fetch(`${CONVEX_SITE}${path}`, {
       next: { revalidate: 60 },
+      signal: AbortSignal.timeout(2500),
     });
     if (!response.ok) return null;
     return (await response.json()) as T;
@@ -130,12 +132,22 @@ export async function getNewsArticles(): Promise<NewsItem[]> {
   return remote.map(cardToNewsItem);
 }
 
+const getCachedRemoteArticle = unstable_cache(
+  async (slug: string) => {
+    const remote = await fetchConvex<ConvexNewsArticle>(
+      `/public/news/${encodeURIComponent(slug)}`,
+    );
+    if (remote && !("error" in remote)) {
+      return detailToNewsItem(remote);
+    }
+    return null;
+  },
+  ["news-article"],
+  { revalidate: 60 },
+);
+
 export async function getNewsArticle(slug: string): Promise<NewsItem | null> {
-  const remote = await fetchConvex<ConvexNewsArticle>(
-    `/public/news/${encodeURIComponent(slug)}`,
-  );
-  if (remote && !("error" in remote)) {
-    return detailToNewsItem(remote);
-  }
+  const cached = await getCachedRemoteArticle(slug);
+  if (cached) return cached;
   return newsArticles.find((article) => article.slug === slug) ?? null;
 }

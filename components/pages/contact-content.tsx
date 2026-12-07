@@ -2,24 +2,32 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { PiArrowRightBold, PiCheckBold, PiCopyBold } from "react-icons/pi";
+import { PageHeader } from "@/components/ui/page-header";
 import { SlotButton } from "@/components/ui/slot-button";
+import { useLanguage } from "@/components/providers/language-provider";
 
-const fadeUpVariants = {
-  hidden: { opacity: 0, y: 14 },
-  visible: (i: number) => ({
-    opacity: 1,
-    y: 0,
-    transition: {
-      duration: 0.45,
-      delay: i * 0.05,
-      ease: [0.23, 1, 0.32, 1] as const,
-    },
-  }),
-};
+function buildFadeUpVariants(reduce: boolean | null) {
+  return {
+    hidden: reduce ? { opacity: 0 } : { opacity: 0, y: 10 },
+    visible: (i: number) => ({
+      opacity: 1,
+      y: 0,
+      transition: {
+        duration: reduce ? 0.16 : 0.26,
+        delay: reduce ? 0 : 0.07 + i * 0.04,
+        ease: [0.23, 1, 0.32, 1] as const,
+      },
+    }),
+  };
+}
 
 export function ContactContent() {
+  const { t } = useLanguage();
+  const shouldReduceMotion = useReducedMotion();
+  const fadeUpVariants = buildFadeUpVariants(shouldReduceMotion);
+  const p = t.contactPage;
   const [copied, setCopied] = useState(false);
   const [status, setStatus] = useState<"idle" | "submitting" | "success">(
     "idle",
@@ -31,7 +39,7 @@ export function ContactContent() {
   });
 
   const email = "fabian@ultimatemediaproductions.com";
-  const phone = "(506) 8888-8888";
+  const successName = formData.name ? `, ${formData.name}` : "";
 
   const handleCopyEmail = async () => {
     try {
@@ -55,43 +63,27 @@ export function ContactContent() {
 
   return (
     <div className="min-h-screen bg-[#f6f6f3] text-neutral-900 selection:bg-neutral-950 selection:text-white">
-      <div className="max-w-[1360px] mx-auto px-6 sm:px-8 lg:px-12 pt-36 sm:pt-44 md:pt-48 pb-24 md:pb-36">
-        {/* Main Display Headline with Page Entrance Animation */}
-        <motion.div
-          custom={0}
-          initial="hidden"
-          animate="visible"
-          variants={fadeUpVariants}
-          className="mb-14 sm:mb-20 md:mb-24"
-        >
-          <h1 className="text-6xl sm:text-7xl md:text-8xl lg:text-[7.2rem] font-bold tracking-tight text-neutral-950">
-            Hablemos.
-          </h1>
-        </motion.div>
+      <PageHeader
+        label={t.nav.contact}
+        metaRight={t.aboutTeaser.location}
+        title={p.statementBold}
+        description={p.statementRest}
+      />
 
-        {/* Two-Column Architecture matching Fabrica reference */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-20 xl:gap-28 items-start">
-          {/* Left Column: Mission / Intent & Team Lead */}
-          <motion.div
-            custom={1}
-            initial="hidden"
-            animate="visible"
-            variants={fadeUpVariants}
-            className="lg:col-span-5 space-y-10 lg:space-y-12"
-          >
-            {/* Two-tone statement matching user screenshot */}
-            <div className="max-w-md">
-              <p className="text-xl sm:text-2xl md:text-[1.65rem] font-normal leading-snug tracking-tight text-neutral-500">
-                <span className="font-bold text-neutral-950">
-                  ¿Tienes un proyecto en mente?
-                </span>{" "}
-                Escríbenos y conversemos sobre la mejor manera de avanzar
-                juntos.
-              </p>
-            </div>
-
-            {/* Team Lead Card */}
-            <div className="flex items-center gap-4 pt-2">
+      <section className="mx-auto max-w-[1360px] px-6 pt-4 pb-20 sm:px-8 sm:pt-6 sm:pb-28 lg:px-12">
+        <div className="border-t border-neutral-200/70 pt-10 sm:pt-12">
+          {/* Two-Column Architecture */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-20 xl:gap-28 items-start">
+            {/* Left Column: Team Lead */}
+            <motion.div
+              custom={0}
+              initial="hidden"
+              animate="visible"
+              variants={fadeUpVariants}
+              className="lg:col-span-5 space-y-10 lg:space-y-12"
+            >
+              {/* Team Lead Card */}
+              <div className="flex items-center gap-4">
               <div className="relative w-14 h-14 sm:w-16 sm:h-16 rounded-full overflow-hidden border border-neutral-300/80 shadow-xs shrink-0 bg-neutral-100">
                 <Image
                   src="/assets/images/Team/Fabian.jpg"
@@ -106,7 +98,7 @@ export function ContactContent() {
                   Fabián Acuña
                 </p>
                 <p className="text-xs text-neutral-500 font-mono tracking-tight mt-1">
-                  Director de Proyectos & Fundador
+                  {p.teamRole}
                 </p>
               </div>
             </div>
@@ -114,7 +106,7 @@ export function ContactContent() {
 
           {/* Right Column: Minimalist Form & Direct Contact */}
           <motion.div
-            custom={2}
+            custom={1}
             initial="hidden"
             animate="visible"
             variants={fadeUpVariants}
@@ -153,14 +145,11 @@ export function ContactContent() {
                     </motion.div>
 
                     <h3 className="text-2xl sm:text-3xl font-bold text-neutral-950 tracking-tight mb-3">
-                      ¡Mensaje recibido con éxito!
+                      {p.successTitle}
                     </h3>
 
                     <p className="text-neutral-500 text-sm sm:text-base leading-relaxed max-w-md mb-8">
-                      Gracias por escribirnos
-                      {formData.name ? `, ${formData.name}` : ""}. Hemos
-                      recibido los detalles de tu proyecto y nos pondremos en
-                      contacto contigo a la brevedad.
+                      {p.successBody.replace("{name}", successName)}
                     </p>
 
                     <button
@@ -173,10 +162,10 @@ export function ContactContent() {
                     >
                       <span className="relative overflow-hidden inline-flex h-4 leading-none">
                         <span className="inline-block transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-y-full">
-                          Enviar otro mensaje
+                          {p.sendAnother}
                         </span>
                         <span className="absolute inset-0 translate-y-full transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-y-0 text-white">
-                          Enviar otro mensaje
+                          {p.sendAnother}
                         </span>
                       </span>
                     </button>
@@ -204,7 +193,7 @@ export function ContactContent() {
                         onChange={(e) =>
                           setFormData({ ...formData, name: e.target.value })
                         }
-                        placeholder="Tu nombre *"
+                        placeholder={p.namePlaceholder}
                         className="w-full bg-transparent text-base sm:text-lg text-neutral-950 placeholder:text-neutral-400 outline-none py-2"
                       />
                     </div>
@@ -219,7 +208,7 @@ export function ContactContent() {
                         onChange={(e) =>
                           setFormData({ ...formData, email: e.target.value })
                         }
-                        placeholder="Tu correo electrónico *"
+                        placeholder={p.emailPlaceholder}
                         className="w-full bg-transparent text-base sm:text-lg text-neutral-950 placeholder:text-neutral-400 outline-none py-2"
                       />
                     </div>
@@ -233,7 +222,7 @@ export function ContactContent() {
                         onChange={(e) =>
                           setFormData({ ...formData, message: e.target.value })
                         }
-                        placeholder="Tu mensaje o detalles del proyecto"
+                        placeholder={p.messagePlaceholder}
                         className="w-full bg-transparent text-base sm:text-lg text-neutral-950 placeholder:text-neutral-400 outline-none py-2 resize-none"
                       />
                     </div>
@@ -247,14 +236,13 @@ export function ContactContent() {
                         className="rounded-full bg-neutral-950 text-white hover:bg-neutral-800 font-medium text-xs sm:text-sm px-8 py-3.5 normal-case tracking-tight shadow-xs cursor-pointer disabled:opacity-50"
                         icon={<PiArrowRightBold size={13} />}
                         iconPosition="right"
-                        hoverText={status === "submitting" ? "Enviando..." : "Enviar mensaje"}
+                        hoverText={status === "submitting" ? p.submitting : p.submit}
                       >
-                        {status === "submitting" ? "Enviando..." : "Enviar mensaje"}
+                        {status === "submitting" ? p.submitting : p.submit}
                       </SlotButton>
 
                       <p className="text-[11px] sm:text-xs text-neutral-400 leading-relaxed font-mono">
-                        Al enviar este formulario, aceptas nuestros términos y
-                        políticas de privacidad.
+                        {p.disclaimer}
                       </p>
                     </div>
                   </motion.form>
@@ -267,7 +255,7 @@ export function ContactContent() {
               {/* Direct Email */}
               <div className="space-y-1.5">
                 <span className="text-[11px] font-mono uppercase tracking-wider text-neutral-400 font-semibold block">
-                  Correo directo
+                  {p.directEmailLabel}
                 </span>
                 <div className="flex items-center gap-2.5">
                   <a
@@ -280,7 +268,7 @@ export function ContactContent() {
                     type="button"
                     onClick={handleCopyEmail}
                     className="p-1.5 rounded-md bg-neutral-200/70 hover:bg-neutral-200 text-neutral-700 hover:text-neutral-950 transition-colors shrink-0 cursor-pointer active:scale-95"
-                    title="Copiar correo"
+                    title={p.copyEmailTitle}
                   >
                     {copied ? (
                       <PiCheckBold size={13} className="text-emerald-700" />
@@ -294,7 +282,7 @@ export function ContactContent() {
               {/* Direct WhatsApp */}
               <div className="space-y-1.5">
                 <span className="text-[11px] font-mono uppercase tracking-wider text-neutral-400 font-semibold block">
-                  WhatsApp
+                  {p.whatsappLabel}
                 </span>
                 <a
                   href="https://wa.me/50670609325"
@@ -307,8 +295,9 @@ export function ContactContent() {
               </div>
             </div>
           </motion.div>
+          </div>
         </div>
-      </div>
+      </section>
     </div>
   );
 }

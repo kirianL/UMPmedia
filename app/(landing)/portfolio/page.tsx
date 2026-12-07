@@ -5,9 +5,10 @@ import { getPortfolioProjects } from "@/lib/convex-portfolio";
 export const revalidate = 60;
 
 export const metadata: Metadata = {
-  title: "Portafolio | Ultimate Media Productions - Producción Audiovisual",
+  title:
+    "Portafolio | Producción, fotografía, marca y contenido - Ultimate Media Productions",
   description:
-    "Proyectos de producción, fotografía y marca de Ultimate Media Productions en Costa Rica.",
+    "Series, cortometrajes, identidad visual y fotografía de producto de Ultimate Media Productions, producidos en Limón, Costa Rica.",
 };
 
 export default async function PortfolioPage() {

@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { ServicesContent } from "@/components/pages/services-content";
 
 export const metadata: Metadata = {
-  title: "Servicios Audiovisuales | Video, Podcast y Fotografía - Ultimate Media Productions",
+  title: "Servicios de producción audiovisual y contenido | Ultimate Media Productions",
   description:
-    "Catálogo de servicios audiovisuales en Costa Rica: Producción de video, fotografía profesional, podcast, cobertura de eventos y manejo de redes sociales.",
+    "Servicios de UMP en Costa Rica: cine y series, comerciales y contenido para marcas, música para artistas, fotografía y branding, y cobertura de eventos con postproducción.",
 };
 
 export default function ServicesPage() {

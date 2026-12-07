@@ -1,6 +1,12 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import {
+  useState,
+  useEffect,
+  useRef,
+  useSyncExternalStore,
+  type ReactNode,
+} from "react";
 import { createPortal } from "react-dom";
 import Image from "next/image";
 import Link from "next/link";
@@ -22,23 +28,15 @@ import {
   PiCaretRightBold,
 } from "react-icons/pi";
 import { CTAFinal } from "@/components/sections/cta-final";
+import { useLanguage } from "@/components/providers/language-provider";
+import { translatePortfolioCategory } from "@/lib/i18n";
 import type { PortfolioProject } from "@/lib/portfolio-data";
 
-/* Category → icon mapping */
-function getCategoryIcon(category: string) {
-  switch (category.toLowerCase()) {
-    case "producción":
-      return <PiFilmSlateBold size={14} />;
-    case "fotografía":
-      return <PiCameraBold size={14} />;
-    case "branding":
-      return <PiPaintBrushBold size={14} />;
-    case "contenido":
-      return <PiMegaphoneBold size={14} />;
-    default:
-      return <PiFilmSlateBold size={14} />;
-  }
-}
+const ENTRANCE_EASE = [0.23, 1, 0.32, 1] as const;
+
+const subscribeNoop = () => () => {};
+const getClientSnapshot = () => true;
+const getServerSnapshot = () => false;
 
 function isFacebookUrl(url?: string): boolean {
   if (!url) return false;
@@ -49,13 +47,36 @@ function getFacebookEmbedUrl(url: string): string {
   return `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(url)}&show_text=0&autoplay=1`;
 }
 
+/* Category icon mapping, matched against the raw data category */
+function getCategoryIcon(category: string) {
+  switch (category.toLowerCase()) {
+    case "producción":
+    case "production":
+      return <PiFilmSlateBold size={13} aria-hidden />;
+    case "fotografía":
+    case "photography":
+      return <PiCameraBold size={13} aria-hidden />;
+    case "branding":
+      return <PiPaintBrushBold size={13} aria-hidden />;
+    case "contenido":
+    case "content":
+      return <PiMegaphoneBold size={13} aria-hidden />;
+    default:
+      return <PiFilmSlateBold size={13} aria-hidden />;
+  }
+}
+
+/* Strip separator glyphs carried in source data so tags render clean. */
 function splitCleanTags(value: string): string[] {
   if (!value) return [];
   return value
-    .split(/\s*[-–—·•,]\s*/)
+    .split(/\s*(?:[-,\u2022\u00b7\u2013\u2014])\s*/)
     .map((s) => s.trim())
     .filter(Boolean);
 }
+
+const SECTION_LABEL_CLASS =
+  "flex items-center gap-2 font-mono text-[11px] font-bold tracking-[0.16em] text-neutral-500 uppercase select-none";
 
 export function PortfolioDetailContent({
   project,
@@ -65,20 +86,49 @@ export function PortfolioDetailContent({
   nextProject: PortfolioProject | null;
 }) {
   const shouldReduceMotion = useReducedMotion();
-  const [mounted, setMounted] = useState(false);
+  const { t } = useLanguage();
+  const p = t.portfolioPage;
+  const mounted = useSyncExternalStore(
+    subscribeNoop,
+    getClientSnapshot,
+    getServerSnapshot,
+  );
   const [playing, setPlaying] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
-  const [touchStartX, setTouchStartX] = useState<number | null>(null);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  const [direction, setDirection] = useState(0);
+  const [slideDuration, setSlideDuration] = useState(0.25);
+  const lightboxDialogRef = useRef<HTMLDivElement>(null);
+  const lightboxCloseRef = useRef<HTMLButtonElement>(null);
+  const lightboxReturnFocusRef = useRef<HTMLElement | null>(null);
 
   const activeImage =
     lightboxIndex !== null ? project.gallery[lightboxIndex] : null;
   const hasNext =
     lightboxIndex !== null && lightboxIndex < project.gallery.length - 1;
   const hasPrev = lightboxIndex !== null && lightboxIndex > 0;
+  const isLightboxOpen = lightboxIndex !== null;
+  const hasVideo = Boolean(
+    project.videoYoutubeId ||
+      (project.videoUrl && isFacebookUrl(project.videoUrl)),
+  );
+
+  function navigateLightbox(dir: 1 | -1, duration = 0.25) {
+    setDirection(dir);
+    setSlideDuration(duration);
+    setLightboxIndex((curr) => {
+      if (curr === null) return curr;
+      const nextIndex = curr + dir;
+      return nextIndex >= 0 && nextIndex < project.gallery.length
+        ? nextIndex
+        : curr;
+    });
+  }
+
+  function openLightbox(index: number) {
+    setDirection(0);
+    setSlideDuration(0.25);
+    setLightboxIndex(index);
+  }
 
   // Lock background scroll when lightbox is open
   useEffect(() => {
@@ -91,7 +141,21 @@ export function PortfolioDetailContent({
     }
   }, [lightboxIndex]);
 
-  // Keyboard navigation
+  // Initial focus into the lightbox, and restore focus to the opener on close.
+  useEffect(() => {
+    if (!isLightboxOpen) return;
+    lightboxReturnFocusRef.current =
+      document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : null;
+    lightboxCloseRef.current?.focus();
+    return () => {
+      lightboxReturnFocusRef.current?.focus();
+      lightboxReturnFocusRef.current = null;
+    };
+  }, [isLightboxOpen]);
+
+  // Keyboard navigation (snappy 120ms directional slide) and focus trap
   useEffect(() => {
     if (lightboxIndex === null) return;
     function handleKeyDown(e: KeyboardEvent) {
@@ -99,12 +163,40 @@ export function PortfolioDetailContent({
         setLightboxIndex(null);
         return;
       }
+      if (e.key === "Tab") {
+        const container = lightboxDialogRef.current;
+        if (!container) return;
+        const focusables = Array.from(
+          container.querySelectorAll<HTMLElement>(
+            'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+          ),
+        ).filter((el) => el.offsetParent !== null);
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        const active = document.activeElement as HTMLElement | null;
+        if (e.shiftKey && active === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && active === last) {
+          e.preventDefault();
+          first.focus();
+        } else if (!active || !focusables.includes(active)) {
+          e.preventDefault();
+          first.focus();
+        }
+        return;
+      }
       if (e.key === "ArrowRight") {
+        setDirection(1);
+        setSlideDuration(0.12);
         setLightboxIndex((curr) =>
           curr !== null && curr < project.gallery.length - 1 ? curr + 1 : curr,
         );
       }
       if (e.key === "ArrowLeft") {
+        setDirection(-1);
+        setSlideDuration(0.12);
         setLightboxIndex((curr) => (curr !== null && curr > 0 ? curr - 1 : curr));
       }
     }
@@ -112,551 +204,446 @@ export function PortfolioDetailContent({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [lightboxIndex, project.gallery.length]);
 
-  function handleTouchStart(e: React.TouchEvent) {
-    setTouchStartX(e.touches[0].clientX);
-  }
-
-  function handleTouchEnd(e: React.TouchEvent) {
-    if (touchStartX === null) return;
-    const deltaX = e.changedTouches[0].clientX - touchStartX;
-    const threshold = 45;
-    if (deltaX < -threshold && hasNext) {
-      setLightboxIndex((prev) => (prev !== null ? prev + 1 : null));
-    } else if (deltaX > threshold && hasPrev) {
-      setLightboxIndex((prev) => (prev !== null ? prev - 1 : null));
-    }
-    setTouchStartX(null);
-  }
-
+  // Category and year live only in the header meta line, so the specs card
+  // carries just the remaining technical facts (client, services).
   const facts = [
-    project.client && { label: "Cliente", value: project.client, icon: <PiUserBold size={13} /> },
-    project.year && { label: "Año", value: project.year, icon: <PiCalendarBold size={13} /> },
-    project.category && { label: "Categoría", value: project.category, icon: getCategoryIcon(project.category) },
-    project.deliverables && { label: "Servicios", value: project.deliverables, icon: <PiBriefcaseBold size={13} /> },
-  ].filter(Boolean) as { label: string; value: string; icon: React.ReactNode }[];
+    project.client && {
+      key: "client" as const,
+      label: p.detailClient,
+      value: project.client,
+      icon: <PiUserBold size={13} aria-hidden />,
+    },
+    project.deliverables && {
+      key: "services" as const,
+      label: p.detailServices,
+      value: project.deliverables,
+      icon: <PiBriefcaseBold size={13} aria-hidden />,
+    },
+  ].filter(Boolean) as {
+    key: string;
+    label: string;
+    value: string;
+    icon: ReactNode;
+  }[];
 
   return (
-    <div className="relative min-h-screen bg-[#f6f6f3] text-neutral-900 selection:bg-emerald-600 selection:text-white overflow-x-clip">
-
+    <div className="relative min-h-screen overflow-x-clip bg-[#f6f6f3] text-neutral-900 selection:bg-emerald-600 selection:text-white">
       {/* Lightbox Modal rendered via Portal covering entire viewport */}
-      {mounted && typeof document !== "undefined" && createPortal(
-        <AnimatePresence>
-          {activeImage && (
-            <motion.div
-              key="lightbox-overlay"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-              className="fixed inset-0 z-[999999] flex items-center justify-center bg-black/95 backdrop-blur-xl p-3 sm:p-6 md:p-8 select-none touch-none"
-              onClick={() => setLightboxIndex(null)}
-              onTouchStart={handleTouchStart}
-              onTouchEnd={handleTouchEnd}
-            >
-              {/* Top controls: counter & close button */}
-              <div className="absolute top-4 inset-x-4 sm:top-6 sm:inset-x-8 flex items-center justify-between z-40 pointer-events-none">
-                {project.gallery.length > 1 ? (
-                  <span className="pointer-events-auto rounded-full bg-white/10 backdrop-blur-md border border-white/15 px-3.5 py-1 text-xs font-mono font-medium text-white shadow-lg">
-                    {lightboxIndex! + 1} / {project.gallery.length}
-                  </span>
-                ) : (
-                  <div />
-                )}
-
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setLightboxIndex(null);
-                  }}
-                  className="pointer-events-auto flex size-11 items-center justify-center rounded-full bg-white/15 hover:bg-white/25 active:scale-95 text-white backdrop-blur-md border border-white/20 transition-all duration-200 cursor-pointer shadow-2xl"
-                  aria-label="Cerrar imagen"
-                >
-                  <PiXBold size={19} />
-                </button>
-              </div>
-
-              {/* Centered frame wrapping the image and navigation buttons close together */}
-              <div
-                className="relative w-full max-w-5xl max-h-[88vh] flex items-center justify-center px-2 sm:px-14 md:px-16"
-                onClick={(e) => e.stopPropagation()}
+      {mounted &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <AnimatePresence custom={direction}>
+            {activeImage && (
+              <motion.div
+                key="lightbox-overlay"
+                ref={lightboxDialogRef}
+                role="dialog"
+                aria-modal="true"
+                aria-label={project.title}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{
+                  duration: shouldReduceMotion ? 0.15 : 0.25,
+                  ease: ENTRANCE_EASE,
+                }}
+                className="fixed inset-0 z-[999999] flex touch-none items-center justify-center bg-black/95 p-3 select-none backdrop-blur-xl sm:p-6 md:p-8"
+                onClick={() => setLightboxIndex(null)}
               >
-                {/* Prev button - right next to the image */}
-                {hasPrev && (
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setLightboxIndex((prev) => (prev !== null ? prev - 1 : null));
-                    }}
-                    className="hidden sm:flex absolute left-0 sm:left-2 z-30 size-11 sm:size-12 items-center justify-center rounded-full bg-neutral-900/80 hover:bg-neutral-900 active:scale-95 text-white backdrop-blur-md border border-white/20 transition-all duration-200 cursor-pointer shadow-2xl hover:scale-105"
-                    aria-label="Imagen anterior"
-                  >
-                    <PiCaretLeftBold size={22} />
-                  </button>
-                )}
-
-                {/* Enlarged image */}
-                <motion.div
-                  key={activeImage.src}
-                  initial={{ scale: 0.94, opacity: 0 }}
-                  animate={{ scale: 1, opacity: 1 }}
-                  exit={{ scale: 0.94, opacity: 0 }}
-                  transition={{
-                    duration: 0.28,
-                    ease: [0.16, 1, 0.3, 1],
-                  }}
-                  className="relative max-h-[85vh] sm:max-h-[86vh] max-w-full flex flex-col items-center justify-center"
-                >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={activeImage.src}
-                    alt={activeImage.alt || project.title}
-                    className="max-h-[80vh] sm:max-h-[82vh] max-w-full w-auto h-auto object-contain rounded-xl sm:rounded-2xl shadow-2xl ring-1 ring-white/15"
-                  />
-
-                  {activeImage.alt && (
-                    <p className="mt-3 text-center text-xs text-white/80 max-w-lg truncate px-3 font-medium">
-                      {activeImage.alt}
-                    </p>
+                {/* Top controls: counter & close button */}
+                <div className="pointer-events-none absolute inset-x-4 top-4 z-40 flex items-center justify-between sm:inset-x-8 sm:top-6">
+                  {project.gallery.length > 1 ? (
+                    <span className="pointer-events-auto rounded-full border border-white/15 bg-white/10 px-3.5 py-1 font-mono text-xs font-medium text-white shadow-lg backdrop-blur-md">
+                      {lightboxIndex! + 1} / {project.gallery.length}
+                    </span>
+                  ) : (
+                    <div />
                   )}
-                </motion.div>
 
-                {/* Next button - right next to the image */}
-                {hasNext && (
                   <button
+                    ref={lightboxCloseRef}
                     type="button"
                     onClick={(e) => {
                       e.stopPropagation();
-                      setLightboxIndex((prev) => (prev !== null ? prev + 1 : null));
+                      setLightboxIndex(null);
                     }}
-                    className="hidden sm:flex absolute right-0 sm:right-2 z-30 size-11 sm:size-12 items-center justify-center rounded-full bg-neutral-900/80 hover:bg-neutral-900 active:scale-95 text-white backdrop-blur-md border border-white/20 transition-all duration-200 cursor-pointer shadow-2xl hover:scale-105"
-                    aria-label="Siguiente imagen"
+                    className="pointer-events-auto flex size-11 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-white/15 text-white shadow-2xl backdrop-blur-md transition-[background-color,transform] duration-[160ms] ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-97 focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black focus-visible:outline-none motion-reduce:transform-none motion-reduce:transition-none [@media(hover:hover)_and_(pointer:fine)]:hover:bg-white/25"
+                    aria-label={p.closeImage}
                   >
-                    <PiCaretRightBold size={22} />
+                    <PiXBold size={19} />
                   </button>
-                )}
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>,
-        document.body
-      )}
+                </div>
 
+                {/* Centered frame wrapping the image and navigation buttons close together */}
+                <div
+                  className="relative flex max-h-[88vh] w-full max-w-5xl items-center justify-center px-2 sm:px-14 md:px-16"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  {/* Prev button: visible on touch viewports as well */}
+                  {hasPrev && (
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        navigateLightbox(-1);
+                      }}
+                      className="absolute left-1 z-30 flex size-11 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-neutral-900/80 text-white shadow-2xl backdrop-blur-md transition-[background-color,transform] duration-[160ms] ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-97 focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black focus-visible:outline-none motion-reduce:transform-none motion-reduce:transition-none sm:left-2 sm:size-12 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-neutral-900"
+                      aria-label={p.previousImage}
+                    >
+                      <PiCaretLeftBold size={22} />
+                    </button>
+                  )}
+
+                  {/* Image with directional slide and live drag swipe */}
+                  <motion.div
+                    key={lightboxIndex ?? activeImage.src}
+                    custom={direction}
+                    variants={{
+                      enter: (dir: number) =>
+                        shouldReduceMotion
+                          ? { opacity: 0 }
+                          : { opacity: 0, x: dir < 0 ? -32 : 32 },
+                      center: { opacity: 1, x: 0 },
+                      exit: (dir: number) =>
+                        shouldReduceMotion
+                          ? { opacity: 0 }
+                          : { opacity: 0, x: dir < 0 ? 32 : -32 },
+                    }}
+                    initial="enter"
+                    animate="center"
+                    exit="exit"
+                    transition={{
+                      duration: shouldReduceMotion ? 0.15 : slideDuration,
+                      ease: ENTRANCE_EASE,
+                    }}
+                    drag={shouldReduceMotion ? false : "x"}
+                    dragConstraints={{ left: 0, right: 0 }}
+                    dragElastic={0.55}
+                    dragMomentum={false}
+                    onDragEnd={(_, info) => {
+                      if (info.offset.x < -45 && hasNext) {
+                        navigateLightbox(1);
+                      } else if (info.offset.x > 45 && hasPrev) {
+                        navigateLightbox(-1);
+                      }
+                    }}
+                    className="relative flex max-h-[85vh] max-w-full cursor-grab touch-none flex-col items-center justify-center active:cursor-grabbing sm:max-h-[86vh]"
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={activeImage.src}
+                      alt={activeImage.alt || project.title}
+                      className="h-auto max-h-[80vh] w-auto max-w-full rounded-xl object-contain shadow-2xl ring-1 ring-white/15 sm:max-h-[82vh]"
+                    />
+
+                    {activeImage.alt && (
+                      <p className="mt-3 line-clamp-2 max-w-lg px-3 text-center text-xs font-medium text-white/80">
+                        {activeImage.alt}
+                      </p>
+                    )}
+                  </motion.div>
+
+                  {/* Next button: visible on touch viewports as well */}
+                  {hasNext && (
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        navigateLightbox(1);
+                      }}
+                      className="absolute right-1 z-30 flex size-11 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-neutral-900/80 text-white shadow-2xl backdrop-blur-md transition-[background-color,transform] duration-[160ms] ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-97 focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black focus-visible:outline-none motion-reduce:transform-none motion-reduce:transition-none sm:right-2 sm:size-12 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-neutral-900"
+                      aria-label={p.nextImage}
+                    >
+                      <PiCaretRightBold size={22} />
+                    </button>
+                  )}
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>,
+          document.body,
+        )}
+
+      {/* Single page entrance: the only fade-up on the page */}
       <motion.div
         initial={shouldReduceMotion ? false : { opacity: 0, y: 14 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.45, ease: [0.23, 1, 0.32, 1] as const }}
-        className="relative z-10 max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 pt-24 sm:pt-32 pb-20"
+        transition={{ duration: 0.25, ease: ENTRANCE_EASE }}
+        className="relative z-10 mx-auto max-w-[1360px] px-4 pt-24 pb-20 sm:px-6 sm:pt-32 lg:px-8"
       >
+        {/* Editorial single flow, centered: media measure holds the width,
+            body copy narrows to a reading measure inside each section */}
+        <article className="mx-auto w-full max-w-4xl min-w-0">
+            {/* Back to portfolio */}
+            <div className="mb-8">
+              <Link
+                href="/portfolio"
+                className="group inline-flex items-center gap-2 rounded-sm py-1 text-[13px] font-semibold text-neutral-500 transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 focus-visible:ring-offset-[#f6f6f3] focus-visible:outline-none [@media(hover:hover)_and_(pointer:fine)]:hover:text-neutral-950"
+              >
+                <PiArrowLeftBold
+                  size={13}
+                  aria-hidden
+                  className="transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transform-none motion-reduce:transition-none [@media(hover:hover)_and_(pointer:fine)]:group-hover:-translate-x-1"
+                />
+                {p.label}
+              </Link>
+            </div>
 
-        {/* Mobile nav */}
-        <div className="lg:hidden mb-6">
-          <Link
-            href="/portfolio"
-            className="group inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-neutral-500 hover:text-neutral-900 transition-colors py-1"
-          >
-            <PiArrowLeftBold size={13} className="group-hover:-translate-x-1 transition-transform duration-300 ease-out" />
-            Portafolio
-          </Link>
-        </div>
+            {/* Header: meta (category and year, shown only here), title, subtitle */}
+            <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-2 font-mono text-xs leading-snug tracking-wider uppercase select-none">
+              <span className="flex items-center gap-1.5 font-bold text-emerald-700">
+                {getCategoryIcon(project.category)}
+                {translatePortfolioCategory(project.category, p.filters)}
+              </span>
+              <span aria-hidden className="h-px w-6 bg-neutral-300" />
+              <span className="flex items-center gap-1.5 font-semibold text-neutral-500">
+                <PiCalendarBold size={13} aria-hidden />
+                {project.year}
+              </span>
+            </div>
 
-        {/* 3-Column Layout */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
+            <h1 className="text-2xl leading-[1.04] font-black tracking-[-0.03em] text-neutral-950 uppercase sm:text-3xl md:text-4xl lg:text-5xl">
+              {project.title}
+            </h1>
 
-          {/* ═══ LEFT SIDEBAR ═══ */}
-          <motion.aside
-            initial={shouldReduceMotion ? false : { opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
-            className="hidden lg:block lg:col-span-3"
-          >
-            <div className="sticky top-28 space-y-6">
+            {project.subtitle && (
+              <p className="mt-3 max-w-[65ch] text-base leading-relaxed font-medium text-neutral-600 sm:text-lg">
+                {project.subtitle}
+              </p>
+            )}
 
-              {/* Project Facts Card */}
-              {facts.length > 0 && (
-                <div className="bg-white border border-neutral-200/80 rounded-xl p-5 shadow-xs space-y-4">
-                  <p className="text-[11px] font-mono uppercase tracking-[0.12em] text-neutral-400 font-bold select-none flex items-center gap-2">
-                    <PiListBold size={13} />
-                    Ficha técnica
-                  </p>
-                  <dl className="space-y-3">
-                    {facts.map((fact) => (
-                      <div key={fact.label} className="flex items-start gap-2.5">
-                        <span className="text-neutral-400 mt-0.5 shrink-0">{fact.icon}</span>
-                        <div>
-                          <dt className="text-[10px] font-mono uppercase tracking-wider text-neutral-400">
-                            {fact.label}
-                          </dt>
-                          {fact.label === "Servicios" ? (
-                            <div className="flex flex-wrap gap-1.5 mt-1.5">
-                              {splitCleanTags(fact.value).map((item) => (
-                                <span
-                                  key={item}
-                                  className="inline-flex items-center px-2 py-0.5 rounded-md bg-neutral-100 text-neutral-800 text-xs font-medium border border-neutral-200/60"
-                                >
-                                  {item}
-                                </span>
-                              ))}
-                            </div>
-                          ) : (
-                            <dd className="text-sm font-medium text-neutral-950 leading-snug mt-0.5">
-                              {fact.value}
-                            </dd>
-                          )}
-                        </div>
-                      </div>
-                    ))}
-                  </dl>
+            {/* Hero at full editorial width, native 16:9 frame, hairline ring */}
+            <div className="relative mt-6 aspect-video w-full overflow-hidden rounded-2xl bg-neutral-950 shadow-[0_8px_30px_rgba(0,0,0,0.05)] ring-1 ring-neutral-200/80">
+              {playing && hasVideo ? (
+                <div className="absolute inset-0 flex items-center justify-center bg-black">
+                  {project.videoYoutubeId ? (
+                    <iframe
+                      src={`https://www.youtube.com/embed/${project.videoYoutubeId}?autoplay=1&rel=0`}
+                      title={project.title}
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                      allowFullScreen
+                      className="absolute inset-0 h-full w-full border-0"
+                    />
+                  ) : project.videoUrl && isFacebookUrl(project.videoUrl) ? (
+                    <iframe
+                      src={getFacebookEmbedUrl(project.videoUrl)}
+                      title={project.title}
+                      allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
+                      allowFullScreen
+                      className="absolute inset-0 h-full w-full border-0"
+                    />
+                  ) : null}
                 </div>
-              )}
-
-              {/* Credits Card */}
-              {project.credits.length > 0 && (
-                <div className="bg-white border border-neutral-200/80 rounded-xl p-5 shadow-xs">
-                  <p className="text-[11px] font-mono uppercase tracking-[0.12em] text-neutral-400 font-bold select-none mb-4">
-                    Equipo
-                  </p>
-                  <ul className="space-y-2.5">
-                    {project.credits.map((credit) => (
-                      <li
-                        key={`${credit.role}-${credit.name}`}
-                        className="flex items-baseline justify-between gap-3"
-                      >
-                        <span className="text-[11px] text-neutral-400 shrink-0">{credit.role}</span>
-                        <span className="text-right text-xs font-semibold text-neutral-950">{credit.name}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+              ) : (
+                <>
+                  <Image
+                    src={
+                      project.videoYoutubeId
+                        ? `https://img.youtube.com/vi/${project.videoYoutubeId}/maxresdefault.jpg`
+                        : project.coverImage
+                    }
+                    alt={project.title}
+                    fill
+                    priority
+                    sizes="(max-width: 768px) 100vw, 896px"
+                    className="object-cover"
+                  />
+                  {hasVideo && (
+                    <button
+                      type="button"
+                      onClick={() => setPlaying(true)}
+                      className="group absolute inset-0 flex cursor-pointer items-center justify-center bg-black/20 transition-colors duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-inset focus-visible:outline-none motion-reduce:transition-none [@media(hover:hover)_and_(pointer:fine)]:hover:bg-black/35"
+                      aria-label={p.playVideo}
+                    >
+                      <span className="flex size-16 items-center justify-center rounded-full bg-white/95 text-neutral-950 shadow-lg transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] group-active:scale-95 motion-reduce:transform-none motion-reduce:transition-none sm:size-20 [@media(hover:hover)_and_(pointer:fine)]:group-hover:scale-105">
+                        <PiPlayFill size={26} aria-hidden className="ml-1" />
+                      </span>
+                    </button>
+                  )}
+                </>
               )}
             </div>
-          </motion.aside>
 
-          {/* ═══ MAIN CONTENT ═══ */}
-          <main className="lg:col-span-6">
-            <motion.article
-              initial={shouldReduceMotion ? false : { opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.85, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
-              className="bg-white border border-neutral-200/80 rounded-2xl p-6 sm:p-10 md:p-12 shadow-[0_4px_24px_rgba(0,0,0,0.03)]"
-            >
-
-              {/* Desktop breadcrumb */}
-              <div className="hidden lg:flex items-center mb-6 pb-2 border-b border-neutral-100">
-                <Link
-                  href="/portfolio"
-                  className="group inline-flex items-center gap-2 text-xs font-bold font-mono uppercase tracking-wider text-neutral-500 hover:text-neutral-950 transition-colors"
-                >
-                  <PiArrowLeftBold size={13} className="group-hover:-translate-x-1 transition-transform duration-300 ease-out" />
-                  Portafolio
-                </Link>
-              </div>
-
-              {/* Category + Year */}
-              <div className="flex items-center flex-wrap gap-2 text-xs font-mono uppercase tracking-wider text-neutral-400 mb-4 select-none">
-                <span className="flex items-center gap-1.5 text-emerald-700 font-bold tracking-widest">
-                  {getCategoryIcon(project.category)}
-                  {project.category}
-                </span>
-                <span className="text-neutral-300">|</span>
-                <span className="flex items-center gap-1.5 text-neutral-600 font-semibold">
-                  <PiCalendarBold size={13} className="text-neutral-400" />
-                  {project.year}
-                </span>
-              </div>
-
-              {/* Title */}
-              <h1 className="font-black text-2xl sm:text-3xl md:text-4xl lg:text-5xl uppercase tracking-[-0.035em] leading-[1.04] text-neutral-950 mb-3">
-                {project.title}
-              </h1>
-
-              {/* Subtitle */}
-              {project.subtitle && (
-                <p className="text-base sm:text-lg text-neutral-600 leading-relaxed font-medium mb-8">
-                  {project.subtitle}
-                </p>
-              )}
-
-              {/* Featured Image / Video */}
-              <div className="relative mb-8 sm:mb-10 overflow-hidden rounded-2xl border border-neutral-200/80 bg-neutral-950 shadow-[0_8px_30px_rgba(0,0,0,0.05)]">
-                {playing && (project.videoYoutubeId || (project.videoUrl && isFacebookUrl(project.videoUrl))) ? (
-                  <div className="relative w-full aspect-video bg-black flex items-center justify-center">
-                    {project.videoYoutubeId ? (
-                      <iframe
-                        src={`https://www.youtube.com/embed/${project.videoYoutubeId}?autoplay=1&rel=0`}
-                        title={project.title}
-                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                        allowFullScreen
-                        className="absolute inset-0 h-full w-full border-0"
-                      />
-                    ) : project.videoUrl && isFacebookUrl(project.videoUrl) ? (
-                      <iframe
-                        src={getFacebookEmbedUrl(project.videoUrl)}
-                        title={project.title}
-                        allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
-                        allowFullScreen
-                        className="absolute inset-0 h-full w-full border-0"
-                      />
-                    ) : null}
-                  </div>
-                ) : (
-                  <motion.div
-                    initial={shouldReduceMotion ? false : { scale: 1.02, filter: "blur(2px)", opacity: 0.95 }}
-                    animate={{ scale: 1, filter: "blur(0px)", opacity: 1 }}
-                    transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-                    className="relative w-full aspect-video"
-                  >
-                    <Image
-                      src={
-                        project.videoYoutubeId
-                          ? `https://img.youtube.com/vi/${project.videoYoutubeId}/maxresdefault.jpg`
-                          : project.coverImage
-                      }
-                      alt={project.title}
-                      fill
-                      priority
-                      sizes="(max-width: 768px) 100vw, (max-width: 1200px) 60vw, 700px"
-                      className="object-cover"
-                    />
-                    {(project.videoYoutubeId || (project.videoUrl && isFacebookUrl(project.videoUrl))) && (
-                      <button
-                        type="button"
-                        onClick={() => setPlaying(true)}
-                        className="absolute inset-0 flex items-center justify-center bg-black/20 hover:bg-black/35 transition-colors duration-200 cursor-pointer group"
-                        aria-label="Reproducir video"
-                      >
-                        <span className="flex size-16 sm:size-20 items-center justify-center rounded-full bg-white/95 text-neutral-950 shadow-lg group-hover:shadow-xl transition-[transform,box-shadow] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:scale-105 group-active:scale-95">
-                          <PiPlayFill size={26} className="ml-1" />
+            {/* Technical specs: framed card below the hero, two facts balanced */}
+            {facts.length > 0 && (
+              <section
+                aria-label={p.detailSpecs}
+                className="mt-8 rounded-2xl border border-neutral-200/80 bg-white p-5 shadow-xs sm:p-6"
+              >
+                <h2 className={SECTION_LABEL_CLASS}>
+                  <PiListBold size={13} aria-hidden />
+                  {p.detailSpecs}
+                </h2>
+                <dl className="mt-5 grid grid-cols-1 gap-x-6 gap-y-5 min-[560px]:grid-cols-2">
+                  {facts.map((fact) => (
+                    <div key={fact.key}>
+                      <dt className="flex items-center gap-2 font-mono text-[10px] font-bold tracking-[0.14em] text-neutral-500 uppercase">
+                        <span aria-hidden className="text-neutral-400">
+                          {fact.icon}
                         </span>
-                      </button>
-                    )}
-                  </motion.div>
-                )}
-              </div>
-
-              {/* Mobile facts */}
-              {facts.length > 0 && (
-                <div className="lg:hidden mb-8 rounded-2xl border border-neutral-200/80 bg-neutral-50/80 p-4 sm:p-5 space-y-3.5 shadow-2xs">
-                  <div className="grid grid-cols-2 gap-3 pb-3 border-b border-neutral-200/60">
-                    {project.client && (
-                      <div className="flex items-start gap-2">
-                        <span className="text-neutral-400 mt-0.5 shrink-0">
-                          <PiUserBold size={13} />
-                        </span>
-                        <div>
-                          <dt className="text-[10px] font-mono uppercase tracking-wider text-neutral-400">
-                            Cliente
-                          </dt>
-                          <dd className="text-xs font-semibold text-neutral-950 mt-0.5">
-                            {project.client}
-                          </dd>
-                        </div>
-                      </div>
-                    )}
-                    {project.year && (
-                      <div className="flex items-start gap-2">
-                        <span className="text-neutral-400 mt-0.5 shrink-0">
-                          <PiCalendarBold size={13} />
-                        </span>
-                        <div>
-                          <dt className="text-[10px] font-mono uppercase tracking-wider text-neutral-400">
-                            Año
-                          </dt>
-                          <dd className="text-xs font-semibold text-neutral-950 mt-0.5">
-                            {project.year}
-                          </dd>
-                        </div>
-                      </div>
-                    )}
-                    {project.category && (
-                      <div className="flex items-start gap-2 col-span-2">
-                        <span className="text-neutral-400 mt-0.5 shrink-0">
-                          {getCategoryIcon(project.category)}
-                        </span>
-                        <div>
-                          <dt className="text-[10px] font-mono uppercase tracking-wider text-neutral-400">
-                            Categoría
-                          </dt>
-                          <dd className="text-xs font-semibold text-neutral-950 mt-0.5">
-                            {project.category}
-                          </dd>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-
-                  {project.deliverables && (
-                    <div className="flex items-start gap-2 pt-0.5">
-                      <span className="text-neutral-400 mt-1 shrink-0">
-                        <PiBriefcaseBold size={13} />
-                      </span>
-                      <div className="w-full">
-                        <dt className="text-[10px] font-mono uppercase tracking-wider text-neutral-400 mb-1.5">
-                          Servicios
-                        </dt>
-                        <dd className="flex flex-wrap gap-1.5">
-                          {splitCleanTags(project.deliverables).map((item) => (
+                        {fact.label}
+                      </dt>
+                      {fact.key === "services" ? (
+                        <dd className="mt-2 flex flex-wrap gap-1.5">
+                          {splitCleanTags(fact.value).map((tag) => (
                             <span
-                              key={item}
-                              className="inline-flex items-center px-2.5 py-1 rounded-lg bg-white text-neutral-900 text-[11px] font-medium border border-neutral-200/90 shadow-2xs"
+                              key={tag}
+                              className="inline-flex items-center rounded-md border border-neutral-200/60 bg-neutral-100 px-2 py-0.5 text-xs font-medium text-neutral-800"
                             >
-                              {item}
+                              {tag}
                             </span>
                           ))}
                         </dd>
-                      </div>
+                      ) : (
+                        <dd className="mt-1.5 text-sm leading-snug font-semibold text-neutral-950">
+                          {fact.value}
+                        </dd>
+                      )}
                     </div>
-                  )}
-                </div>
-              )}
+                  ))}
+                </dl>
+              </section>
+            )}
 
-              {/* Story content */}
-              {(project.lead || project.story.length > 0) && (
-                <div className="mb-8">
-                  {project.lead && (
-                    <p className="text-base sm:text-lg text-neutral-800 leading-relaxed font-medium mb-6 pb-6 border-b border-neutral-100">
-                      {project.lead}
-                    </p>
-                  )}
-                  {project.story.map((paragraph) => (
-                    <p
-                      key={paragraph}
-                      className="text-[15px] sm:text-base text-neutral-600 leading-relaxed mb-4 last:mb-0"
+            {/* Story: measured reading column, lead closed by a hairline rule */}
+            {(project.lead || project.story.length > 0) && (
+              <div className="mt-10">
+                {project.lead && (
+                  <p className="mb-6 max-w-[68ch] border-b border-neutral-200/70 pb-6 text-lg leading-[1.5] font-medium text-neutral-800 sm:text-xl">
+                    {project.lead}
+                  </p>
+                )}
+                {project.story.map((paragraph) => (
+                  <p
+                    key={paragraph}
+                    className="mb-4 max-w-[68ch] text-[15px] leading-relaxed text-neutral-600 last:mb-0 sm:text-base"
+                  >
+                    {paragraph}
+                  </p>
+                ))}
+              </div>
+            )}
+
+            {/* Credits as ruled rows: role left, name right, no prose separators */}
+            {project.credits.length > 0 && (
+              <section className="mt-10 border-t border-neutral-200/80 pt-8">
+                <h2 className={SECTION_LABEL_CLASS}>{p.detailTeam}</h2>
+                <dl className="mt-4 max-w-[68ch]">
+                  {project.credits.map((credit) => (
+                    <div
+                      key={`${credit.role}-${credit.name}`}
+                      className="flex items-baseline justify-between gap-4 border-t border-neutral-200/70 py-2.5 first:border-t-0 first:pt-0"
                     >
-                      {paragraph}
-                    </p>
+                      <dt className="font-mono text-[11px] font-bold tracking-wider text-neutral-500 uppercase">
+                        {credit.role}
+                      </dt>
+                      <dd className="text-right text-sm font-semibold text-neutral-950">
+                        {credit.name}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              </section>
+            )}
+
+            {/* Gallery: masonry at natural aspect ratios, hover hint on fine pointers */}
+            {project.gallery.length > 0 && (
+              <section className="mt-12 border-t border-neutral-200/80 pt-8">
+                <h2 className={SECTION_LABEL_CLASS}>{p.detailGallery}</h2>
+                <div className="mt-5 columns-1 gap-3 sm:columns-2">
+                  {project.gallery.map((image, i) => (
+                    <button
+                      key={image.src}
+                      type="button"
+                      aria-haspopup="dialog"
+                      aria-label={image.alt || project.title}
+                      onClick={() => openLightbox(i)}
+                      className="group relative mb-3 block w-full cursor-pointer touch-manipulation overflow-hidden rounded-xl bg-neutral-100 text-left ring-1 ring-neutral-200/60 transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 focus-visible:ring-offset-[#f6f6f3] focus-visible:outline-none active:scale-[0.99] motion-reduce:transform-none motion-reduce:transition-none"
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={image.src}
+                        alt={image.alt}
+                        loading="lazy"
+                        className="block h-auto w-full transition-transform duration-[250ms] ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transform-none motion-reduce:transition-none [@media(hover:hover)_and_(pointer:fine)]:group-hover:scale-[1.02]"
+                      />
+                      <span
+                        aria-hidden
+                        className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-0 transition-opacity duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none [@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-100"
+                      >
+                        <span className="flex size-10 translate-y-1 items-center justify-center rounded-full bg-white/90 text-neutral-950 shadow-md transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transform-none motion-reduce:transition-none [@media(hover:hover)_and_(pointer:fine)]:group-hover:translate-y-0">
+                          <PiArrowUpRightBold size={16} />
+                        </span>
+                      </span>
+                    </button>
                   ))}
                 </div>
-              )}
+              </section>
+            )}
 
-              {/* Mobile credits */}
-              {project.credits.length > 0 && (
-                <div className="lg:hidden mb-8 border-t border-neutral-100 pt-6">
-                  <p className="text-[11px] font-mono uppercase tracking-wider text-neutral-400 font-bold mb-4">
-                    Equipo
-                  </p>
-                  <ul className="space-y-2">
-                    {project.credits.map((credit) => (
-                      <li
-                        key={`${credit.role}-${credit.name}`}
-                        className="flex items-baseline justify-between gap-4"
-                      >
-                        <span className="text-[11px] text-neutral-400">{credit.role}</span>
-                        <span className="text-right text-xs font-semibold text-neutral-950">{credit.name}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-
-              {/* Gallery — masonry style with lightbox */}
-              {project.gallery.length > 0 && (
-                <section className="border-t border-neutral-100 pt-8">
-                  <p className="text-[11px] font-mono uppercase tracking-[0.12em] text-neutral-400 font-bold mb-5 select-none">
-                    Galería
-                  </p>
-                  <div className="columns-1 sm:columns-2 gap-3">
-                    {project.gallery.map((image, i) => (
-                      <motion.figure
-                        key={image.src}
-                        initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
-                        whileInView={{ opacity: 1, y: 0 }}
-                        viewport={{ once: true, margin: "-20px" }}
-                        transition={{ duration: 0.45, delay: Math.min(i, 4) * 0.06, ease: [0.23, 1, 0.32, 1] as const }}
-                        className="relative mb-3 break-inside-avoid overflow-hidden rounded-xl border border-neutral-200/60 bg-neutral-100 cursor-pointer group touch-manipulation"
-                        onClick={() => setLightboxIndex(i)}
-                      >
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src={image.src}
-                          alt={image.alt}
-                          loading="lazy"
-                          className="block h-auto w-full transition-[filter] duration-300 group-hover:brightness-[0.85]"
-                        />
-                        {/* Hover hint */}
-                        <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-250 pointer-events-none">
-                          <span className="flex items-center justify-center w-10 h-10 rounded-full bg-white/90 shadow-md">
-                            <PiArrowUpRightBold className="text-neutral-950" size={16} />
-                          </span>
-                        </div>
-                      </motion.figure>
-                    ))}
-                  </div>
-                </section>
-              )}
-            </motion.article>
-          </main>
-
-          {/* ═══ RIGHT SIDEBAR ═══ */}
-          <motion.aside
-            initial={shouldReduceMotion ? false : { opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.22, ease: [0.16, 1, 0.3, 1] }}
-            className="hidden lg:block lg:col-span-3"
-          >
-            <div className="sticky top-28 space-y-8">
-
-              {/* Next project card */}
+            {/* Closing: next project card, then back to portfolio */}
+            <div className="mt-16">
               {nextProject && (
-                <div className="space-y-3">
-                  <p className="text-[11px] font-mono uppercase tracking-[0.12em] text-neutral-400 font-bold select-none">
-                    Siguiente proyecto
-                  </p>
+                <section aria-label={p.nextProject}>
+                  <h2 className={SECTION_LABEL_CLASS}>{p.nextProject}</h2>
                   <Link
                     href={`/portfolio/${nextProject.slug}`}
-                    className="group block bg-white border border-neutral-200/80 rounded-xl overflow-hidden shadow-xs hover:shadow-md hover:border-neutral-300 transition-[border-color,box-shadow] duration-300 cursor-pointer"
+                    className="group mt-5 block overflow-hidden rounded-2xl border border-neutral-200/80 bg-white shadow-xs transition-[border-color,box-shadow] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 focus-visible:ring-offset-[#f6f6f3] focus-visible:outline-none motion-reduce:transition-none [@media(hover:hover)_and_(pointer:fine)]:hover:border-neutral-300 [@media(hover:hover)_and_(pointer:fine)]:hover:shadow-md"
                   >
-                    <div className="relative w-full aspect-[16/10] overflow-hidden bg-neutral-100">
+                    <div className="relative aspect-[16/10] w-full overflow-hidden bg-neutral-100">
                       <Image
                         src={nextProject.coverImage}
                         alt={nextProject.title}
                         fill
-                        sizes="300px"
-                        className="object-cover transition-[filter] duration-300 group-hover:brightness-[0.8]"
+                        sizes="(max-width: 768px) 100vw, 896px"
+                        className="object-cover transition-transform duration-[250ms] ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transform-none motion-reduce:transition-none [@media(hover:hover)_and_(pointer:fine)]:group-hover:scale-[1.03]"
                       />
-                      {/* Hover arrow */}
-                      <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-250">
-                        <span className="flex items-center justify-center w-10 h-10 rounded-full bg-white shadow-md translate-y-2 group-hover:translate-y-0 transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)]">
-                          <PiArrowUpRightBold className="text-neutral-950" size={15} />
+                    </div>
+                    <div className="p-5 sm:p-6">
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 font-mono text-[11px] leading-snug font-bold tracking-wider uppercase">
+                        <span className="flex items-center gap-1.5 text-emerald-700">
+                          {getCategoryIcon(nextProject.category)}
+                          {translatePortfolioCategory(
+                            nextProject.category,
+                            p.filters,
+                          )}
+                        </span>
+                        <span
+                          aria-hidden
+                          className="h-px w-6 bg-neutral-300"
+                        />
+                        <span className="font-medium text-neutral-500">
+                          {nextProject.year}
                         </span>
                       </div>
-                    </div>
-                    <div className="p-4 space-y-1">
-                      <span className="text-[10px] font-mono uppercase tracking-wider text-emerald-600 font-semibold">
-                        {nextProject.category}
-                      </span>
-                      <h3 className="text-sm font-bold text-neutral-950 tracking-tight group-hover:text-emerald-700 transition-colors duration-200 leading-snug">
-                        {nextProject.title}
+                      <h3 className="mt-2 flex items-start gap-3 text-2xl leading-[1.08] font-extrabold tracking-[-0.02em] text-neutral-950 transition-colors duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] sm:text-3xl [@media(hover:hover)_and_(pointer:fine)]:group-hover:text-emerald-700">
+                        <span>{nextProject.title}</span>
+                        <PiArrowUpRightBold
+                          size={24}
+                          aria-hidden
+                          className="mt-1 shrink-0 transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transform-none motion-reduce:transition-none [@media(hover:hover)_and_(pointer:fine)]:group-hover:translate-x-0.5 [@media(hover:hover)_and_(pointer:fine)]:group-hover:-translate-y-0.5"
+                        />
                       </h3>
-                      <span className="text-[10px] font-mono text-neutral-400">{nextProject.year}</span>
                     </div>
                   </Link>
-                </div>
+                </section>
               )}
 
-              {/* CTA to portfolio */}
-              <Link
-                href="/portfolio"
-                className="group flex items-center justify-between gap-3 bg-white border border-neutral-200/80 rounded-xl p-4 shadow-xs hover:shadow-md hover:border-neutral-300 transition-[border-color,box-shadow] duration-300 cursor-pointer"
-              >
-                <div>
-                  <p className="text-xs font-bold text-neutral-950 group-hover:text-emerald-700 transition-colors duration-200">
-                    Ver todos los proyectos
-                  </p>
-                  <p className="text-[11px] text-neutral-500 mt-0.5">
-                    Volver al portafolio
-                  </p>
-                </div>
-                <PiArrowUpRightBold
-                  size={14}
-                  className="text-neutral-400 group-hover:text-emerald-600 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all duration-200 shrink-0"
-                />
-              </Link>
+              <div className="mt-10 border-t border-neutral-200 pt-8">
+                <Link
+                  href="/portfolio"
+                  className="group inline-flex items-center gap-2 rounded-sm py-1 text-sm font-semibold text-neutral-950 transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 focus-visible:ring-offset-[#f6f6f3] focus-visible:outline-none [@media(hover:hover)_and_(pointer:fine)]:hover:text-emerald-700"
+                >
+                  <PiArrowLeftBold
+                    size={14}
+                    aria-hidden
+                    className="transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transform-none motion-reduce:transition-none [@media(hover:hover)_and_(pointer:fine)]:group-hover:-translate-x-1"
+                  />
+                  {p.backToPortfolio}
+                </Link>
+              </div>
             </div>
-          </motion.aside>
-
-        </div>
+        </article>
       </motion.div>
 
       <CTAFinal />

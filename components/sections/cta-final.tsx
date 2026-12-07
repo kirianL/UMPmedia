@@ -1,26 +1,15 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { SlotButton } from "@/components/ui/slot-button";
 import { SlotText } from "slot-text/react";
-import { PiArrowRight, PiCopy, PiCheck, PiSparkle } from "react-icons/pi";
+import { PiArrowRight, PiCopy, PiCheck } from "react-icons/pi";
+import { useLanguage } from "@/components/providers/language-provider";
 
 export function CTAFinal() {
+  const { t } = useLanguage();
   const [copied, setCopied] = useState(false);
-  const [beamPaused, setBeamPaused] = useState(false);
-  const shellRef = useRef<HTMLDivElement>(null);
   const email = "fabian@ultimatemediaproductions.com";
-
-  useEffect(() => {
-    const el = shellRef.current;
-    if (!el) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => setBeamPaused(!entry.isIntersecting),
-      { rootMargin: "200px" }
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
 
   const handleCopyEmail = async () => {
     try {
@@ -36,48 +25,27 @@ export function CTAFinal() {
     <section className="w-full bg-[#f6f6f3] text-neutral-900 pt-6 pb-12 sm:pt-10 sm:pb-16 md:pt-14 md:pb-20 overflow-hidden relative z-50">
       <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8">
         
-        {/* Outer Shell with Full-Bezel Traveling Emerald Beam */}
-        <div
-          ref={shellRef}
-          className="relative p-2 sm:p-3 md:p-4 rounded-[2.2rem] sm:rounded-[2.8rem] md:rounded-[3.5rem] overflow-hidden bg-[#eaeae6] border border-neutral-300/80 shadow-[0_10px_35px_rgba(0,0,0,0.03)]"
-        >
-          
-          {/* Subtle green ambient tint */}
-          <div className="absolute inset-0 bg-emerald-500/[0.04] pointer-events-none" />
-
-          {/* Diffused Glow Beam (spreads through the entire gray bezel) */}
-          <div
-            className="cta-beam cta-beam--soft"
-            data-paused={beamPaused ? "true" : undefined}
-            aria-hidden
-          />
-
-          {/* Sharp Core Light Beam (travels directly through the bezel track) */}
-          <div
-            className="cta-beam cta-beam--core"
-            data-paused={beamPaused ? "true" : undefined}
-            aria-hidden
-          />
-
-          {/* Inner Container / Focal Card (Solid White Center) */}
+        {/* Static outer shell */}
+        <div className="relative rounded-[2rem] sm:rounded-[2.5rem] bg-[#eaeae6] border border-neutral-300/80 p-2 sm:p-3 shadow-[0_10px_35px_rgba(0,0,0,0.03)]">
+          {/* Focal Card */}
           <div className="relative z-10 w-full rounded-[1.8rem] sm:rounded-[2.3rem] md:rounded-[3rem] bg-white border border-neutral-200/90 px-5 py-8 sm:px-10 sm:py-14 md:p-16 lg:p-20 pb-10 sm:pb-16 md:pb-20 text-center flex flex-col items-center shadow-[0_10px_35px_rgba(0,0,0,0.04)] overflow-hidden">
             
             {/* Hero Editorial Typography */}
             <h2 className="text-3xl sm:text-6xl md:text-7xl lg:text-[6.2rem] font-black tracking-tighter uppercase leading-[0.92] text-neutral-950 mb-5 sm:mb-8 text-balance">
-              Creemos algo <br />
+              {t.ctaFinal.title} <br />
               <span className="font-serif italic font-normal text-neutral-400 lowercase tracking-tight">
-                inolvidable.
+                {t.ctaFinal.titleAccent}
               </span>
             </h2>
 
             {/* Sub-headline Kicker */}
             <p className="text-neutral-950 text-base sm:text-xl md:text-2xl font-bold tracking-tight mb-2 sm:mb-3">
-              De la idea a la ejecución.
+              {t.ctaFinal.kicker}
             </p>
 
             {/* Narrative Description */}
             <p className="text-neutral-600 text-sm sm:text-lg md:text-xl font-normal max-w-xl mx-auto leading-relaxed mb-8 sm:mb-12 text-pretty px-2">
-              Producción audiovisual, social media y soluciones digitales diseñadas para hacer crecer tu marca.
+              {t.ctaFinal.description}
             </p>
 
             {/* Main Action Buttons */}
@@ -86,35 +54,34 @@ export function CTAFinal() {
                 href="/contact"
                 variant="primary"
                 size="lg"
+                rollText
                 icon={<PiArrowRight size={18} />}
                 iconPosition="right"
                 className="w-full sm:w-auto rounded-full px-8 py-3.5 sm:py-4 uppercase tracking-wider text-xs sm:text-sm font-bold shadow-sm active:scale-[0.98]"
               >
-                Empecemos
+                {t.ctaFinal.startCta}
               </SlotButton>
 
               <SlotButton
                 href="/portfolio"
                 variant="secondary"
                 size="lg"
-                icon={<PiSparkle size={18} className="text-neutral-400 group-hover:text-neutral-950 transition-colors" />}
-                iconPosition="left"
                 className="w-full sm:w-auto rounded-full px-8 py-3.5 sm:py-4 uppercase tracking-wider text-xs sm:text-sm font-bold border-neutral-200/80 bg-neutral-50 hover:bg-neutral-100 hover:border-neutral-300 shadow-sm active:scale-[0.98]"
               >
-                Ver más trabajos
+                {t.ctaFinal.worksCta}
               </SlotButton>
             </div>
 
             {/* Clean Direct Email Pill */}
             <div className="flex flex-col items-center w-full max-w-full mt-1">
               <p className="text-[10px] sm:text-xs font-mono uppercase tracking-widest text-neutral-400 mb-2.5 text-center">
-                O escríbenos directamente
+                {t.ctaFinal.emailLabel}
               </p>
 
               <button
                 type="button"
                 onClick={handleCopyEmail}
-                className="group inline-flex items-center justify-between gap-2.5 sm:gap-3 px-4 sm:px-5 py-2.5 sm:py-3 rounded-2xl bg-neutral-50 border border-neutral-200/80 hover:border-neutral-300 hover:bg-white transition-all duration-200 cursor-pointer active:scale-[0.98] w-full max-w-[340px] sm:max-w-md shadow-2xs"
+                className="group inline-flex items-center justify-between gap-2.5 sm:gap-3 px-4 sm:px-5 py-2.5 sm:py-3 rounded-2xl bg-neutral-50 border border-neutral-200/80 hover:border-neutral-300 hover:bg-white transition-[border-color,background-color,transform] duration-200 cursor-pointer active:scale-[0.98] w-full max-w-[340px] sm:max-w-md shadow-2xs"
               >
                 <span className="text-neutral-900 font-medium text-xs sm:text-sm truncate min-w-0 text-left select-all">
                   {email}
@@ -123,7 +90,7 @@ export function CTAFinal() {
                   {copied ? <PiCheck size={13} className="text-emerald-600 stroke-[3]" /> : <PiCopy size={13} />}
                   <span className="overflow-hidden py-0.5 inline-block">
                     <SlotText
-                      text={copied ? "¡Copiado!" : "Copiar"}
+                      text={copied ? t.ctaFinal.copied : t.ctaFinal.copy}
                       options={{
                         direction: copied ? "up" : "down",
                         rollBy: "character",

@@ -2,6 +2,7 @@
 
 import { motion } from "framer-motion";
 import Image from "next/image";
+import { useLanguage } from "@/components/providers/language-provider";
 
 interface EquipmentItem {
   id: number;
@@ -57,6 +58,8 @@ const equipment: EquipmentItem[] = [
 ];
 
 export function EquipmentShowcase() {
+  const { t } = useLanguage();
+
   return (
     <section className="py-12 md:py-20 bg-ump-alt relative z-20 overflow-hidden rounded-t-[2.5rem] -mt-12 border-t border-white/5 shadow-[0_-5px_20px_rgba(0,0,0,0.2)]">
       <div className="container mx-auto px-4 md:px-6">
@@ -69,7 +72,7 @@ export function EquipmentShowcase() {
             transition={{ duration: 0.3 }}
             className="text-ump-accent text-xs font-bold uppercase tracking-widest block mb-2"
           >
-            Nuestras Herramientas
+            {t.equipmentShowcase.eyebrow}
           </motion.span>
           <motion.h2
             initial={{ opacity: 0, y: 10 }}
@@ -78,7 +81,7 @@ export function EquipmentShowcase() {
             transition={{ duration: 0.3, delay: 0.1 }}
             className="text-2xl md:text-3xl lg:text-4xl font-bold text-white"
           >
-            Tecnología de <span className="text-ump-accent">Producción</span>
+            {t.equipmentShowcase.title}
           </motion.h2>
         </div>
 
@@ -153,7 +156,7 @@ function EquipmentCard({
           {/* Right: Specs */}
           <div className="md:w-1/4 text-right hidden md:block">
             <span className="text-white/40 text-xs">
-              {equipment.specs.join(" · ")}
+              {equipment.specs.join(" / ")}
             </span>
           </div>
         </div>

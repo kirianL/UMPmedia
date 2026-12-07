@@ -7,46 +7,18 @@ import { motion, AnimatePresence } from "framer-motion";
 import { PiArrowUpRight } from "react-icons/pi";
 import { SlotBadge } from "@/components/ui/slot-badge";
 import { SlotButton } from "@/components/ui/slot-button";
+import { useLanguage } from "@/components/providers/language-provider";
 
-const services = [
-  {
-    id: "01",
-    title: "Videos Publicitarios",
-    description: "Reels, comerciales y contenido estratégico para potenciar tu marca con el mayor estándar.",
-    image: "/portfolio/productions/BuscandoAlDealer/BusquedaDealer_TL.jpg",
-    tags: ["Comerciales", "Reels/TikToks", "Corporativos", "Dron"],
-  },
-  {
-    id: "02",
-    title: "Servicio de Podcast",
-    description: "Grabación profesional en estudio o a domicilio con audio y video multicámara de gama alta.",
-    image: "/assets/images/Panasonic HC-X1000/Panasonic HC-X1000-detalles.jpeg",
-    tags: ["Estudio", "A domicilio", "Edición completa", "Multicámara"],
-  },
-  {
-    id: "03",
-    title: "Cobertura de Eventos",
-    description: "Fotografía y video premium para eventos corporativos, conciertos y lanzamientos de marca.",
-    image: "/portfolio/productions/LosChances/LosChances.jpg",
-    tags: ["Fotografía", "Video resumen", "Aftermovie", "Entrega rápida"],
-  },
-  {
-    id: "04",
-    title: "Cobertura de Bodas",
-    description: "Inmortalizamos tu gran día con un estilo narrativo y cinematográfico que recordarás por siempre.",
-    image: "/portfolio/Branding/SazonColombiano/SazonColombiano.jpeg",
-    tags: ["Ceremonia", "Recepción", "Álbum digital", "Highlight Film"],
-  },
-  {
-    id: "05",
-    title: "Social Media & Branding",
-    description: "Estrategias de marca, diseño de identidad y contenido continuo para dominar los algoritmos.",
-    image: "/assets/images/UMP-miniatura.png",
-    tags: ["Plan mensual", "Guiones", "Identidad visual", "Analytics"],
-  },
+const SERVICE_IMAGES = [
+  "/portfolio/productions/BuscandoAlDealer/BusquedaDealer_TL.jpg",
+  "/assets/images/Panasonic HC-X1000/Panasonic HC-X1000-detalles.jpeg",
+  "/portfolio/productions/LosChances/LosChances.jpg",
+  "/portfolio/Branding/SazonColombiano/SazonColombiano.jpeg",
+  "/assets/images/UMP-miniatura.png",
 ];
 
 export function ServicesTeaser() {
+  const { t } = useLanguage();
   const [activeIndex, setActiveIndex] = useState<number>(0);
 
   return (
@@ -55,28 +27,30 @@ export function ServicesTeaser() {
         <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-16 gap-8">
           <div className="max-w-2xl">
             <div className="mb-3">
-              <SlotBadge text="Soluciones Audiovisuales" variant="accent" />
+              <SlotBadge text={t.services.badge} variant="accent" />
             </div>
             <h2 className="text-3xl md:text-5xl lg:text-6xl font-bold text-white leading-tight">
-              Cómo te <span className="text-ump-accent">podemos ayudar</span>
+              {t.services.title} <span className="text-ump-accent">{t.services.titleAccent}</span>
             </h2>
           </div>
           <Link
             href="/services"
             className="flex items-center gap-2 text-ump-secondary hover:text-white transition-colors duration-200 group text-sm font-bold uppercase tracking-wider md:mb-2 select-none active:scale-[0.97]"
           >
-            Ver todos los servicios{" "}
+            {t.services.viewAll}{" "}
             <PiArrowUpRight size={16} className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform duration-200" />
           </Link>
         </div>
 
         {/* Interactive Accordion Stack */}
         <div className="border-t border-white/5">
-          {services.map((service, index) => {
+          {t.services.items.map((service, index) => {
             const isActive = activeIndex === index;
+            const id = String(index + 1).padStart(2, "0");
+            const image = SERVICE_IMAGES[index];
             return (
               <div
-                key={service.id}
+                key={id}
                 onClick={() => setActiveIndex(index)}
                 className={`border-b border-white/5 py-5 md:py-6 cursor-pointer transition-[background-color] duration-200 ${
                   isActive ? "bg-white/[0.015]" : "hover:bg-white/[0.008]"
@@ -89,7 +63,7 @@ export function ServicesTeaser() {
                     <span className={`text-xs md:text-sm font-bold font-mono transition-colors duration-200 ${
                       isActive ? "text-ump-accent" : "text-white/30"
                     }`}>
-                      {service.id}.
+                      {id}.
                     </span>
                   </div>
 
@@ -127,7 +101,7 @@ export function ServicesTeaser() {
                             {/* Image Container */}
                             <div className="sm:col-span-6 relative aspect-[16/10] rounded-xl overflow-hidden border border-white/5 bg-neutral-900 shadow-md">
                               <Image
-                                src={service.image}
+                                src={image}
                                 alt={service.title}
                                 fill
                                 className="object-cover"
@@ -162,7 +136,7 @@ export function ServicesTeaser() {
                                   iconPosition="right"
                                   className="text-ump-accent hover:text-white p-0"
                                 >
-                                  Cotizar servicio
+                                  {t.services.quote}
                                 </SlotButton>
                               </div>
                             </div>

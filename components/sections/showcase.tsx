@@ -4,45 +4,32 @@ import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { PiArrowUpRightBold, PiArrowRightBold } from "react-icons/pi";
 import { SlotButton } from "@/components/ui/slot-button";
+import { useLanguage } from "@/components/providers/language-provider";
+import type { ShowcaseProjectCopy } from "@/lib/i18n/types";
 
-interface ProjectItem {
-  title: string;
-  category: string;
-  description: string;
+interface ProjectMedia {
   videoMp4: string;
   videoWebm: string;
   poster: string;
 }
 
-const PROJECTS: ProjectItem[] = [
+const PROJECT_MEDIA: ProjectMedia[] = [
   {
-    title: "Review • Panasonic HC-X Series",
-    category: "Presentación de Producto",
-    description: "Demostración técnica de equipo profesional, tomas de detalle y producción audiovisual con estándar broadcast.",
     videoMp4: "/assets/videos/showcase/presentacion-1.mp4",
     videoWebm: "/assets/videos/showcase/presentacion-1.webm",
     poster: "/assets/videos/showcase/presentacion-1.jpg",
   },
   {
-    title: "The Power of Music • Podcast",
-    category: "Podcast & Talk Shows",
-    description: "Grabación multicámara en set acústico, captura de audio profesional y contenido serializado para streaming.",
     videoMp4: "/assets/videos/showcase/podcast-1.mp4",
     videoWebm: "/assets/videos/showcase/podcast-1.webm",
     poster: "/assets/videos/showcase/podcast-1.jpg",
   },
   {
-    title: "Comercial Inmobiliario & Dron",
-    category: "Publicidad Inmobiliaria",
-    description: "Tomas aéreas cinematográficas en 4K, recorrido de locaciones y piezas comerciales orientadas a conversión.",
     videoMp4: "/assets/videos/showcase/publicidad-1.mp4",
     videoWebm: "/assets/videos/showcase/publicidad-1.webm",
     poster: "/assets/videos/showcase/publicidad-1.jpg",
   },
   {
-    title: "Contenido para Redes Sociales",
-    category: "Estrategia para Redes",
-    description: "Cápsulas dinámicas con presentador en estudio y gráficos en pantalla diseñados para maximizar retención digital.",
     videoMp4: "/assets/videos/showcase/presentacion-2.mp4",
     videoWebm: "/assets/videos/showcase/presentacion-2.webm",
     poster: "/assets/videos/showcase/presentacion-2.jpg",
@@ -50,6 +37,8 @@ const PROJECTS: ProjectItem[] = [
 ];
 
 export function Showcase() {
+  const { t } = useLanguage();
+
   return (
     <section className="py-20 sm:py-28 md:py-36 bg-[#f6f6f3] text-neutral-900 relative z-20 overflow-hidden">
       <div className="max-w-[1360px] mx-auto px-6 sm:px-8 lg:px-12 relative z-10">
@@ -58,11 +47,10 @@ export function Showcase() {
         <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-8 mb-14 sm:mb-20">
           <div className="max-w-2xl space-y-2">
             <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black tracking-tight text-neutral-950 leading-[1.1]">
-              Producciones que{" "}
-              <span className="text-emerald-600 font-normal italic">dejan huella</span>
+              {t.showcase.title} {t.showcase.titleAccent}
             </h2>
             <p className="text-neutral-600 text-sm sm:text-base leading-relaxed max-w-lg font-normal pt-1">
-              Cada proyecto combina visión creativa, técnica avanzada y narrativa auténtica para conectar marcas con sus audiencias.
+              {t.showcase.description}
             </p>
           </div>
 
@@ -75,18 +63,22 @@ export function Showcase() {
               icon={<PiArrowRightBold size={13} />}
               iconPosition="right"
             >
-              Ver portafolio completo
+              {t.showcase.cta}
             </SlotButton>
           </div>
         </div>
 
         {/* 2x2 Clean Video Grid without text plastered on top */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 sm:gap-10">
-          {PROJECTS.map((project) => (
-            <div key={project.title}>
-              <ShowcaseVideoCard project={project} />
-            </div>
-          ))}
+          {t.showcase.projects.map((project, index) => {
+            const media = PROJECT_MEDIA[index];
+            if (!media) return null;
+            return (
+              <div key={project.title}>
+                <ShowcaseVideoCard project={project} media={media} />
+              </div>
+            );
+          })}
         </div>
 
       </div>
@@ -113,7 +105,14 @@ function releasePlayback(el: HTMLVideoElement | null) {
   }
 }
 
-function ShowcaseVideoCard({ project }: { project: ProjectItem }) {
+function ShowcaseVideoCard({
+  project,
+  media,
+}: {
+  project: ShowcaseProjectCopy;
+  media: ProjectMedia;
+}) {
+  const { t } = useLanguage();
   const containerRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
 
@@ -144,7 +143,7 @@ function ShowcaseVideoCard({ project }: { project: ProjectItem }) {
   return (
     <div
       ref={containerRef}
-      className="group relative flex flex-col rounded-3xl bg-white border border-neutral-200/80 hover:border-neutral-300 shadow-xs hover:shadow-sm transition-[border-color,box-shadow] duration-300 overflow-hidden"
+      className="group relative flex flex-col rounded-3xl bg-white border border-neutral-200/80 shadow-xs transition-[border-color] duration-200 overflow-hidden"
     >
       {/* Clean, Unobstructed Video Container */}
       <div className="relative w-full aspect-video overflow-hidden bg-neutral-900">
@@ -152,37 +151,17 @@ function ShowcaseVideoCard({ project }: { project: ProjectItem }) {
         {/* Autoplaying Loop Muted Widescreen Video - Poster first, one active card at a time */}
         <video
           ref={videoRef}
-          poster={project.poster}
+          poster={media.poster}
           loop
           muted
           playsInline
           disableRemotePlayback
           preload="none"
-          className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.02]"
+          className="fine-group-scale-sm w-full h-full object-cover transition-transform duration-300 ease-out"
         >
-          <source src={project.videoWebm} type="video/webm" />
-          <source src={project.videoMp4} type="video/mp4" />
+          <source src={media.videoWebm} type="video/webm" />
+          <source src={media.videoMp4} type="video/mp4" />
         </video>
-
-        {/* Top-Right Architectural Corner SVG Bracket */}
-        <svg
-          className="absolute top-3 right-3 w-4 h-4 text-white/40 group-hover:text-emerald-400 pointer-events-none transition-colors duration-300"
-          viewBox="0 0 16 16"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          <path d="M16 0H6V2H14V10H16V0Z" fill="currentColor" />
-        </svg>
-
-        {/* Bottom-Left Architectural Corner SVG Bracket */}
-        <svg
-          className="absolute bottom-3 left-3 w-4 h-4 text-white/40 group-hover:text-emerald-400 pointer-events-none transition-colors duration-300"
-          viewBox="0 0 16 16"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          <path d="M0 16H10V14H2V6H0V16Z" fill="currentColor" />
-        </svg>
       </div>
 
       {/* Structured Editorial Metadata Bar OUTSIDE the Video */}
@@ -202,13 +181,13 @@ function ShowcaseVideoCard({ project }: { project: ProjectItem }) {
         {/* Bottom Link indicator */}
         <div className="pt-3 flex items-center justify-between border-t border-neutral-100">
           <span className="text-xs font-medium text-neutral-400">
-            Producción UMP
+            {t.showcase.productionLabel}
           </span>
           <Link
             href="/portfolio"
             className="flex items-center gap-1.5 text-xs font-semibold text-neutral-900 group-hover:text-emerald-600 transition-colors"
           >
-            <span>Ver detalles</span>
+            <span>{t.showcase.details}</span>
             <PiArrowUpRightBold
               size={13}
               className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform duration-200"

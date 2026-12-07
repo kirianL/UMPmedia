@@ -3,13 +3,16 @@
 import { useRef, useEffect } from "react";
 import { PiArrowRightBold } from "react-icons/pi";
 import { SlotButton } from "@/components/ui/slot-button";
+import { useLanguage } from "@/components/providers/language-provider";
 
 export function AboutTeaser() {
+  const { t } = useLanguage();
   const containerRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
     if (!containerRef.current) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
@@ -36,20 +39,17 @@ export function AboutTeaser() {
           <div className="lg:col-span-6 space-y-6 sm:space-y-8">
             <div className="space-y-2">
               <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black tracking-tight text-neutral-950 leading-[1.08]">
-                Cultura caribeña,{" "}
-                <span className="text-emerald-600 font-normal italic block sm:inline">
-                  estándar global
-                </span>
+                {t.aboutTeaser.title} {t.aboutTeaser.titleAccent}
               </h2>
             </div>
 
             <div className="space-y-5">
               <p className="text-lg sm:text-xl md:text-2xl text-neutral-950 font-medium leading-snug">
-                Ultimate Media Productions es un estudio creativo nacido en Limón para transformar la forma en que las marcas conectan hoy.
+                {t.aboutTeaser.lead}
               </p>
               
               <p className="text-sm sm:text-base text-neutral-600 leading-relaxed font-normal max-w-xl">
-                Unificamos <span className="font-semibold text-neutral-950">producción audiovisual</span> de alto nivel, <span className="font-semibold text-neutral-950">estrategia y gestión de redes</span>, y <span className="font-semibold text-neutral-950">soluciones digitales</span> a medida para construir proyectos que conectan con la audiencia y generan un impacto real.
+                {t.aboutTeaser.body}
               </p>
 
               <div className="pt-3">
@@ -60,7 +60,7 @@ export function AboutTeaser() {
                   icon={<PiArrowRightBold size={13} />}
                   iconPosition="right"
                 >
-                  Conoce nuestra historia
+                  {t.aboutTeaser.cta}
                 </SlotButton>
               </div>
             </div>
@@ -78,33 +78,14 @@ export function AboutTeaser() {
                 muted
                 playsInline
                 preload="metadata"
-                className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.02]"
+                className="fine-group-scale-sm w-full h-full object-cover transition-transform duration-300 ease-out"
               />
-
-              {/* Modern SVG corner architectural notch */}
-              <svg
-                className="absolute top-4 right-4 w-5 h-5 text-white/40 group-hover:text-emerald-400 pointer-events-none transition-colors duration-300"
-                viewBox="0 0 20 20"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                <path d="M20 0H8V2H18V12H20V0Z" fill="currentColor" />
-              </svg>
-
-              <svg
-                className="absolute bottom-4 left-4 w-5 h-5 text-white/40 group-hover:text-emerald-400 pointer-events-none transition-colors duration-300"
-                viewBox="0 0 20 20"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                <path d="M0 20H12V18H2V8H0V20Z" fill="currentColor" />
-              </svg>
             </div>
 
             {/* Subtle caption beneath video */}
             <div className="flex items-center justify-between pt-3 px-2 text-xs font-mono text-neutral-500">
-              <span>Rodaje en locación</span>
-              <span className="text-emerald-700 font-semibold">Limón, Costa Rica</span>
+              <span>{t.aboutTeaser.caption}</span>
+              <span className="text-emerald-700 font-semibold">{t.aboutTeaser.location}</span>
             </div>
           </div>
 

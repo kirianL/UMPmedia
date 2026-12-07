@@ -2,185 +2,242 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { motion } from "framer-motion";
-import { PiPlusBold } from "react-icons/pi";
+import { motion, useReducedMotion, type Variants } from "framer-motion";
+import { PiArrowRightBold } from "react-icons/pi";
 import { CTAFinal } from "@/components/sections/cta-final";
+import { PageHeader } from "@/components/ui/page-header";
+import { useLanguage } from "@/components/providers/language-provider";
 import type { NewsItem } from "@/lib/news-data";
 
-const fadeUpVariants = {
-  hidden: { opacity: 0, y: 14 },
-  visible: (i: number) => ({
-    opacity: 1,
-    y: 0,
-    transition: {
-      duration: 0.45,
-      delay: i * 0.05,
-      ease: [0.23, 1, 0.32, 1] as const,
+const EASE_OUT = [0.23, 1, 0.32, 1] as const;
+
+function buildRevealVariant(
+  reduceMotion: boolean | null,
+  delay: number,
+  y = 12,
+): Variants {
+  if (reduceMotion) {
+    return {
+      hidden: { opacity: 0 },
+      visible: {
+        opacity: 1,
+        transition: { duration: 0.24, ease: EASE_OUT },
+      },
+    };
+  }
+
+  return {
+    hidden: { opacity: 0, y },
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: { duration: 0.28, delay, ease: EASE_OUT },
     },
-  }),
-};
+  };
+}
 
 export function NewsContent({ articles }: { articles: NewsItem[] }) {
+  const { t, locale } = useLanguage();
+  const p = t.newsPage;
+  const shouldReduceMotion = useReducedMotion();
+
   const featuredArticle = articles[0];
   const standardArticles = articles.slice(1);
 
+  const featuredReveal = buildRevealVariant(shouldReduceMotion, 0.08, 10);
+
+  const gridContainerVariants: Variants = shouldReduceMotion
+    ? {
+        hidden: {},
+        visible: { transition: {} },
+      }
+    : {
+        hidden: {},
+        visible: {
+          transition: { staggerChildren: 0.05, delayChildren: 0.14 },
+        },
+      };
+
+  const cardRevealVariants: Variants = shouldReduceMotion
+    ? {
+        hidden: { opacity: 0 },
+        visible: {
+          opacity: 1,
+          transition: { duration: 0.24, ease: EASE_OUT },
+        },
+      }
+    : {
+        hidden: { opacity: 0, y: 12 },
+        visible: {
+          opacity: 1,
+          y: 0,
+          transition: { duration: 0.26, ease: EASE_OUT },
+        },
+      };
+
   return (
     <div className="min-h-screen bg-[#f6f6f3] text-neutral-900 selection:bg-neutral-950 selection:text-white">
-      
-      {/* Editorial Header Section matching Fabrica reference */}
-      <section className="pt-36 sm:pt-44 md:pt-48 pb-14 sm:pb-20 border-b border-neutral-200/60">
+      <PageHeader
+        label={t.nav.news}
+        metaRight={`${articles.length} ${
+          locale === "en"
+            ? articles.length === 1
+              ? "article"
+              : "articles"
+            : articles.length === 1
+              ? "artículo"
+              : "artículos"
+        }`}
+        title={`${p.statementBold} ${p.statementRest}`}
+        description={p.context}
+      />
+
+      {/* Main editorial feed */}
+      <section className="pt-2 pb-12 sm:pt-4 sm:pb-16 md:pt-6 md:pb-24">
         <div className="max-w-[1360px] mx-auto px-6 sm:px-8 lg:px-12">
-          
-          {/* Main Giant Display Headline with Page Entrance Animation */}
-          <motion.div
-            custom={0}
-            initial="hidden"
-            animate="visible"
-            variants={fadeUpVariants}
-            className="mb-12 sm:mb-16"
-          >
-            <h1 className="text-6xl sm:text-7xl md:text-8xl lg:text-[7.2rem] font-bold tracking-tight text-neutral-950">
-              Noticias.
-            </h1>
-          </motion.div>
+          <div className="border-t border-neutral-200/70 pt-8 sm:pt-10">
+          {!featuredArticle ? (
+            <p className="py-12 text-sm text-neutral-500">{p.empty}</p>
+          ) : (
+            <>
+              {/* Featured article: editorial split without dark overlay or card shell */}
+              <motion.article
+                variants={featuredReveal}
+                initial="hidden"
+                animate="visible"
+                className={
+                  standardArticles.length > 0
+                    ? "pb-12 sm:pb-16 md:pb-20 mb-12 sm:mb-16 md:mb-20 border-b border-neutral-200/60"
+                    : ""
+                }
+              >
+                <Link
+                  href={`/news/${featuredArticle.slug}`}
+                  prefetch={true}
+                  className="group grid grid-cols-1 gap-6 sm:gap-8 lg:grid-cols-12 lg:items-center lg:gap-12 rounded-lg cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950 focus-visible:ring-offset-4 focus-visible:ring-offset-[#f6f6f3]"
+                >
+                  <div className="lg:col-span-7">
+                    <div className="relative aspect-[16/10] w-full overflow-hidden rounded-lg bg-neutral-100 ring-1 ring-neutral-950/10">
+                      <Image
+                        src={featuredArticle.image}
+                        alt={featuredArticle.imageAlt ?? featuredArticle.title}
+                        fill
+                        priority
+                        sizes="(max-width: 1024px) 100vw, 700px"
+                        className="object-cover object-center transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none [@media(hover:hover)_and_(pointer:fine)]:group-hover:scale-[1.03]"
+                      />
+                    </div>
+                  </div>
 
-          {/* Subtitle Row with exact two-tone typography from Fabrica */}
-          <motion.div
-            custom={1}
-            initial="hidden"
-            animate="visible"
-            variants={fadeUpVariants}
-            className="grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-14 items-start"
-          >
-            
-            {/* Left Col: Two-tone bold statement */}
-            <div className="md:col-span-8 lg:col-span-8">
-              <p className="text-xl sm:text-2xl md:text-[1.65rem] font-normal leading-snug tracking-tight text-neutral-500">
-                <span className="font-bold text-neutral-950">Lo que estamos creando.</span> Lo que está pasando. Lo que viene.
-              </p>
-            </div>
+                  <div className="flex flex-col lg:col-span-5">
+                    <div className="flex flex-wrap items-center gap-3">
+                      {featuredArticle.category && (
+                        <span className="text-xs font-mono uppercase tracking-[0.08em] text-emerald-700 font-semibold">
+                          {featuredArticle.category}
+                        </span>
+                      )}
+                      {featuredArticle.category && featuredArticle.date && (
+                        <span
+                          aria-hidden="true"
+                          className="h-3 w-px bg-neutral-300"
+                        />
+                      )}
+                      <span className="text-xs font-mono tabular-nums text-neutral-500">
+                        {featuredArticle.date}
+                      </span>
+                    </div>
 
-            {/* Right Col: Light context description */}
-            <div className="md:col-span-4 lg:col-span-4 md:pt-1">
-              <p className="text-xs sm:text-sm text-neutral-400 font-normal leading-relaxed">
-                Una mirada detrás de nuestras producciones audiovisuales, proyectos digitales, colaboraciones y nuevas ideas.
-              </p>
-            </div>
+                    <h2 className="mt-3 sm:mt-4 text-2xl sm:text-3xl md:text-[2rem] xl:text-[2.15rem] font-bold text-neutral-950 tracking-tight leading-[1.15] transition-colors duration-200 [@media(hover:hover)_and_(pointer:fine)]:group-hover:text-emerald-700">
+                      {featuredArticle.title}
+                    </h2>
 
-          </motion.div>
+                    {featuredArticle.excerpt && (
+                      <p className="mt-3 sm:mt-4 text-sm sm:text-base text-neutral-500 font-normal leading-relaxed line-clamp-3">
+                        {featuredArticle.excerpt}
+                      </p>
+                    )}
 
+                    <span
+                      aria-hidden="true"
+                      className="mt-5 inline-flex items-center gap-2 text-neutral-500 transition-colors duration-200 [@media(hover:hover)_and_(pointer:fine)]:group-hover:text-emerald-700"
+                    >
+                      <span className="h-px w-6 bg-current opacity-40" />
+                      <PiArrowRightBold
+                        size={14}
+                        className="transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none [@media(hover:hover)_and_(pointer:fine)]:group-hover:translate-x-1"
+                      />
+                    </span>
+                  </div>
+                </Link>
+              </motion.article>
+
+              {/* Remaining articles: borderless 3-column editorial grid */}
+              {standardArticles.length > 0 && (
+                <motion.div
+                  variants={gridContainerVariants}
+                  initial="hidden"
+                  animate="visible"
+                  className="grid grid-cols-1 gap-y-10 sm:grid-cols-2 sm:gap-x-6 sm:gap-y-12 lg:grid-cols-3 lg:gap-x-8"
+                >
+                  {standardArticles.map((article) => (
+                    <motion.article
+                      key={article.slug}
+                      variants={cardRevealVariants}
+                      className="h-full"
+                    >
+                      <NewsCard article={article} />
+                    </motion.article>
+                  ))}
+                </motion.div>
+              )}
+            </>
+          )}
+          </div>
         </div>
       </section>
 
-      {/* Main Articles Grid with Staggered Page Entrance Animation */}
-      <motion.section
-        custom={2}
-        initial="hidden"
-        animate="visible"
-        variants={fadeUpVariants}
-        className="py-12 sm:py-16 md:py-24"
-      >
-        <div className="max-w-[1360px] mx-auto px-6 sm:px-8 lg:px-12">
-          
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
-            
-            {!featuredArticle && (
-              <p className="col-span-full text-sm text-neutral-500">
-                Pronto publicaremos nuevas noticias.
-              </p>
-            )}
-
-            {/* 1. Large Hero Card (Spans 2 cols on Desktop, Synchronized Motion Zoom + Blur) */}
-            {featuredArticle && (
-              <div className="lg:col-span-2 md:col-span-2">
-                <Link
-                  href={`/news/${featuredArticle.slug}`}
-                  className="group relative flex flex-col h-full rounded-3xl overflow-hidden bg-neutral-900 border border-neutral-200/60 shadow-xs md:min-h-[500px]"
-                >
-                  {/* Landscape photo on mobile; full-bleed overlay from md up */}
-                  <div className="relative w-full aspect-[16/9] overflow-hidden md:absolute md:inset-0 md:aspect-auto md:h-full">
-                    <Image
-                      src={featuredArticle.image}
-                      alt={featuredArticle.title}
-                      fill
-                      priority
-                      sizes="(max-width: 1024px) 100vw, 50vw"
-                      className="object-cover object-center transition-transform duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:scale-105"
-                    />
-                    <div className="hidden md:block absolute inset-0 bg-gradient-to-t from-black/90 via-black/45 to-black/10 pointer-events-none" />
-                  </div>
-
-                  <div className="relative z-20 flex flex-col gap-3 p-6 sm:p-7 md:flex-1 md:justify-between md:p-9">
-                    <div className="text-xs sm:text-sm text-white/70 font-normal">
-                      {featuredArticle.date}
-                    </div>
-                    <div className="space-y-2.5">
-                      <h2 className="text-2xl sm:text-3xl lg:text-[2.1rem] font-bold text-white leading-tight tracking-tight">
-                        {featuredArticle.title}
-                      </h2>
-                      <p className="text-xs sm:text-sm text-white/80 font-normal leading-relaxed line-clamp-2">
-                        {featuredArticle.excerpt}
-                      </p>
-                    </div>
-                  </div>
-                </Link>
-              </div>
-            )}
-
-            {/* 2. Standard Cards */}
-            {standardArticles.map((article) => (
-              <div
-                key={article.slug}
-                className="lg:col-span-1 md:col-span-1 flex flex-col"
-              >
-                <Link
-                  href={`/news/${article.slug}`}
-                  className="group relative flex flex-col justify-between h-full min-h-[440px] sm:min-h-[480px] rounded-3xl bg-white border border-neutral-200/80 p-6 sm:p-7 shadow-xs hover:border-neutral-300 transition-[border-color,box-shadow] duration-200 overflow-hidden"
-                >
-                  {/* Top-Right Plus Icon (stays fixed in the corner) */}
-                  <div className="absolute top-6 sm:top-7 right-6 sm:right-7 z-10">
-                    <div className="w-6 h-6 rounded-full bg-neutral-950 text-white flex items-center justify-center shadow-xs group-hover:bg-neutral-800 group-hover:scale-105 transition-transform duration-200">
-                      <PiPlusBold size={11} />
-                    </div>
-                  </div>
-
-                  {/* Thumbnail Container */}
-                  <div className="relative w-full aspect-[16/10] rounded-2xl overflow-hidden bg-neutral-100 border border-neutral-200/60 shrink-0 mb-6">
-                    <Image
-                      src={article.image}
-                      alt={article.title}
-                      fill
-                      sizes="(max-width: 768px) 100vw, 320px"
-                      className="object-cover transition-transform duration-350 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:scale-105"
-                    />
-                  </div>
-
-                  {/* Bottom Content Area */}
-                  <div className="space-y-2 mt-auto">
-                    <div className="text-xs text-neutral-400 font-normal">
-                      {article.date}
-                    </div>
-
-                    <h3 className="text-base sm:text-lg font-bold text-neutral-950 leading-snug tracking-tight group-hover:text-emerald-700 transition-colors line-clamp-2">
-                      {article.title}
-                    </h3>
-
-                    <p className="text-xs sm:text-sm text-neutral-500 font-normal leading-relaxed line-clamp-3">
-                      {article.excerpt}
-                    </p>
-                  </div>
-                </Link>
-              </div>
-            ))}
-
-          </div>
-
-        </div>
-      </motion.section>
-
-      {/* Global CTA Section */}
       <CTAFinal />
     </div>
   );
 }
 
+function NewsCard({ article }: { article: NewsItem }) {
+  return (
+    <Link
+      href={`/news/${article.slug}`}
+      prefetch={true}
+      className="group flex h-full flex-col rounded-md cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950 focus-visible:ring-offset-2 focus-visible:ring-offset-[#f6f6f3]"
+    >
+      <div className="relative aspect-[16/10] w-full overflow-hidden rounded-lg bg-neutral-100 ring-1 ring-neutral-950/10">
+        <Image
+          src={article.image}
+          alt={article.imageAlt ?? article.title}
+          fill
+          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+          className="object-cover transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none [@media(hover:hover)_and_(pointer:fine)]:group-hover:scale-[1.03]"
+        />
+      </div>
+
+      <div className="flex flex-1 flex-col pt-4">
+        <div className="flex items-baseline justify-between gap-3">
+          <span className="text-[11px] font-mono uppercase tracking-[0.08em] text-emerald-700 font-semibold">
+            {article.category}
+          </span>
+          <span className="shrink-0 text-[11px] font-mono tabular-nums text-neutral-500">
+            {article.date}
+          </span>
+        </div>
+
+        <h3 className="mt-2 line-clamp-2 text-lg sm:text-xl font-bold text-neutral-950 tracking-tight leading-snug transition-colors duration-200 [@media(hover:hover)_and_(pointer:fine)]:group-hover:text-emerald-700">
+          {article.title}
+        </h3>
+
+        {article.excerpt && (
+          <p className="mt-1.5 line-clamp-2 text-xs sm:text-sm text-neutral-500 font-normal leading-relaxed">
+            {article.excerpt}
+          </p>
+        )}
+      </div>
+    </Link>
+  );
+}

@@ -10,6 +10,7 @@ export interface NewsItem {
   excerpt: string;
   slug: string;
   image: string;
+  imageAlt?: string;
   category: string;
   content: string;
   authors?: NewsAuthor[];
@@ -24,7 +25,9 @@ export const newsArticles: NewsItem[] = [
     excerpt:
       "La Ministra de Economía, Industria y Comercio (MEIC) visitó las instalaciones de Ultimate Media Productions en Limón para respaldar el modelo de negocio, la innovación audiovisual y el crecimiento de las PYMES creativas en la región.",
     slug: "visita-ministerial-desarrollo-ump",
-    image: "/assets/Ministra.jpeg",
+    image: "/assets/news/ministra-meic/2026-09-03_04-02-04_UTC_3.jpg",
+    imageAlt:
+      "Fabián Acuña junto a la ministra del MEIC, María del Milagro Solórzano, en el estudio de UMP",
     category: "Institucional",
     content: `
       <p class="mb-6 text-lg md:text-xl text-neutral-700 leading-relaxed font-light">La visita de la Ministra de Economía, Industria y Comercio (MEIC) a las instalaciones de Ultimate Media Productions (UMP) en Limón representó un respaldo institucional decisivo para el florecimiento del emprendimiento joven y la economía creativa en la provincia caribeña.</p>
@@ -59,7 +62,7 @@ export const newsArticles: NewsItem[] = [
     excerpt:
       "Un vistazo exclusivo al detrás de cámaras de nuestro último rodaje en el Caribe Sur, explorando la cultura del cacao.",
     slug: "produccion-puerto-viejo",
-    image: "https://images.unsplash.com/photo-1540206395-68808572332f?q=80&w=800&auto=format&fit=crop",
+    image: "/assets/ig-ump/producciones/2026-06-09_19-55-48_UTC_3.jpg",
     category: "Documental",
     content: `
       <p class="mb-6 text-lg md:text-xl text-ump-secondary leading-relaxed font-light">Exploramos los rincones más profundos del Caribe Sur costarricense en una nueva producción documental centrada en las tradiciones de cultivo y el impacto cultural del cacao en la comunidad de Puerto Viejo.</p>
@@ -74,7 +77,7 @@ export const newsArticles: NewsItem[] = [
     excerpt:
       "Colaboración con artistas locales para crear una pieza visual que redefine la estética urbana tropical.",
     slug: "lanzamiento-videoclip-caribe",
-    image: "https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?q=80&w=800&auto=format&fit=crop",
+    image: "/assets/ig-ump/musica-artistas/2026-07-08_23-34-22_UTC_1.jpg",
     category: "Producción",
     content: `
       <p class="mb-6 text-lg md:text-xl text-ump-secondary leading-relaxed font-light">En colaboración con talentosos artistas locales, presentamos oficialmente la pieza audiovisual de 'Caribe', una propuesta de video musical que fusiona la energía urbana con la exuberancia tropical caribeña.</p>
@@ -89,7 +92,7 @@ export const newsArticles: NewsItem[] = [
     excerpt:
       "Compartiendo técnicas avanzadas de iluminación con la comunidad creativa de Limón.",
     slug: "workshop-iluminacion",
-    image: "https://images.unsplash.com/photo-1505686994434-e3cc5abf1330?q=80&w=800&auto=format&fit=crop",
+    image: "/assets/ig-ump/equipo-ump/2026-10-18_03-23-11_UTC_1.jpg",
     category: "Educación",
     content: `
       <p class="mb-6 text-lg md:text-xl text-ump-secondary leading-relaxed font-light">Compartimos técnicas avanzadas de dirección de fotografía e iluminación cinematográfica en un taller gratuito impartido para la comunidad de creadores y realizadores de la provincia de Limón.</p>
@@ -104,7 +107,7 @@ export const newsArticles: NewsItem[] = [
     excerpt:
       "Nuestra participación en el festival nacional con dos cortometrajes seleccionados.",
     slug: "festival-cine",
-    image: "https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?q=80&w=800&auto=format&fit=crop",
+    image: "/assets/ig-ump/producciones/2026-06-09_19-55-48_UTC_1.jpg",
     category: "Noticias",
     content: `
       <p class="mb-6 text-lg md:text-xl text-ump-secondary leading-relaxed font-light">Nos enorgullece anunciar nuestra selección oficial en el Festival Nacional de Cine con la presentación de dos cortometrajes originales producidos por nuestro equipo en Limón.</p>
@@ -119,7 +122,7 @@ export const newsArticles: NewsItem[] = [
     excerpt:
       "Cómo estandarizamos la gestión de color con DaVinci Resolve y espacios cromáticos amplios para producciones comerciales y documentales.",
     slug: "flujo-color-aces-davinci",
-    image: "https://images.unsplash.com/photo-1574717024653-61fd2cf4d44d?q=80&w=800&auto=format&fit=crop",
+    image: "/assets/ig-ump/producciones/2026-11-23_21-34-49_UTC_2.jpg",
     category: "Producción",
     content: `
       <p class="mb-6 text-lg md:text-xl text-neutral-700 leading-relaxed font-light">En Ultimate Media Productions elevamos el estándar de postproducción integrando flujos de trabajo basados en ACES (Academy Color Encoding System) para todas nuestras entregas cinematográficas y comerciales.</p>
@@ -132,7 +135,7 @@ export const newsArticles: NewsItem[] = [
     excerpt:
       "Un espacio acústicamente acondicionado con cámaras 4K y consolas broadcast para que marcas y creadores conecten con sus audiencias.",
     slug: "nuevo-set-podcast-streaming",
-    image: "https://images.unsplash.com/photo-1590602847861-f357a9332bbc?q=80&w=800&auto=format&fit=crop",
+    image: "/assets/ig-ump/producciones/2026-10-05_04-14-22_UTC.jpg",
     category: "Institucional",
     content: `
       <p class="mb-6 text-lg md:text-xl text-neutral-700 leading-relaxed font-light">Abrimos las puertas a nuestro nuevo estudio dedicado a la grabación y transmisión en directo de podcasts, entrevistas y conferencias en Limón.</p>

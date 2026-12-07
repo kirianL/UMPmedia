@@ -9,6 +9,8 @@ import { cn } from "@/lib/utils";
 interface SlotButtonProps {
   children: string;
   hoverText?: string;
+  /** Opt-in character-roll hover effect. Off by default to avoid decorating every CTA. */
+  rollText?: boolean;
   href?: string;
   onClick?: (e: React.MouseEvent<HTMLElement>) => void;
   className?: string;
@@ -23,6 +25,7 @@ interface SlotButtonProps {
 export function SlotButton({
   children,
   hoverText,
+  rollText = false,
   href,
   onClick,
   className,
@@ -36,23 +39,36 @@ export function SlotButton({
   const textRef = useRef<HTMLSpanElement>(null);
   const controllerRef = useRef<SlotTextController | null>(null);
 
+  const canRoll = () =>
+    rollText &&
+    !disabled &&
+    typeof window !== "undefined" &&
+    window.matchMedia("(hover: hover) and (pointer: fine)").matches &&
+    !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
   useEffect(() => {
-    if (textRef.current) {
-      controllerRef.current = slotText(textRef.current, children, {
-        direction: "down",
-        rollBy: "character",
-        duration: 260,
-        stagger: 14,
-        easing: "cubic-bezier(0.23, 1, 0.32, 1)",
-      });
+    if (!rollText || !textRef.current) return;
+    if (
+      !window.matchMedia("(hover: hover) and (pointer: fine)").matches ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
     }
+    controllerRef.current = slotText(textRef.current, children, {
+      direction: "down",
+      rollBy: "character",
+      duration: 260,
+      stagger: 14,
+      easing: "cubic-bezier(0.23, 1, 0.32, 1)",
+    });
     return () => {
       controllerRef.current?.destroy();
+      controllerRef.current = null;
     };
-  }, [children]);
+  }, [children, rollText]);
 
   const handleMouseEnter = () => {
-    if (disabled || !controllerRef.current) return;
+    if (!canRoll() || !controllerRef.current) return;
     controllerRef.current.set(hoverText || children, {
       direction: "up",
       skipUnchanged: false,
@@ -64,7 +80,7 @@ export function SlotButton({
   };
 
   const handleMouseLeave = () => {
-    if (disabled || !controllerRef.current) return;
+    if (!canRoll() || !controllerRef.current) return;
     controllerRef.current.set(children, {
       direction: "down",
       skipUnchanged: false,
@@ -95,7 +111,7 @@ export function SlotButton({
   };
 
   const baseClasses = cn(
-    "inline-flex items-center justify-center select-none cursor-pointer tracking-wider font-bold uppercase transition-[background-color,border-color,opacity,transform,box-shadow] duration-200 ease-out active:scale-[0.98]",
+    "inline-flex items-center justify-center select-none cursor-pointer tracking-wider font-bold uppercase transition-[background-color,border-color,opacity,transform,box-shadow] duration-200 ease-out active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2",
     variantStyles[variant],
     sizeStyles[size],
     disabled && "opacity-50 pointer-events-none",

@@ -1,72 +1,56 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
 import { PiArrowRightBold } from "react-icons/pi";
 import { SlotButton } from "@/components/ui/slot-button";
-
-const teamMembers = [
-  {
-    name: "Fabián Acuña",
-    role: "Director General & Fundador",
-    photo: "/assets/images/Team/Fabian_T.png",
-    bioLink: "/about",
-  },
-  {
-    name: "Eymar Ortiz",
-    role: "Productor Audiovisual",
-    photo: "/assets/images/Team/Eymar_T.png",
-    bioLink: "/about",
-  },
-  {
-    name: "Kirian Luna",
-    role: "Ingeniero en Sistemas & Desarrollador Web",
-    photo: "/assets/images/Team/Kirian_T.png",
-    bioLink: "/about",
-  },
-];
+import { useLanguage } from "@/components/providers/language-provider";
 
 export function TeamTeaser() {
+  const { t } = useLanguage();
+
+  const teamMembers = t.teamTeaser.members;
+  const teamImages = [
+    "/assets/images/Team/Fabian_T.png",
+    "/assets/images/Team/Eymar_T.png",
+    "/assets/images/Team/Kirian_T.png",
+  ];
+
   return (
     <section className="py-20 sm:py-28 md:py-36 bg-[#032014] text-white relative z-20 overflow-hidden">
-      {/* Subtle emerald bloom */}
-      <div className="absolute top-0 right-1/4 w-96 h-96 bg-emerald-600/10 rounded-full blur-3xl pointer-events-none" />
-
       <div className="max-w-[1360px] mx-auto px-6 sm:px-8 lg:px-12 relative z-10">
         
         {/* Header */}
         <div className="text-center max-w-2xl mx-auto mb-16 sm:mb-20">
           <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black tracking-tight text-white leading-tight">
-            El <span className="text-emerald-400 font-normal italic">equipo</span>
+            {t.teamTeaser.title} {t.teamTeaser.titleAccent}
           </h2>
           <p className="text-emerald-200/80 text-sm sm:text-base md:text-lg font-normal leading-relaxed mt-3">
-            Las personas detrás de cada producción, estrategia y línea de código en Ultimate Media Productions.
+            {t.teamTeaser.description}
           </p>
         </div>
 
         {/* Responsive Grid with SVG Folder Cutouts */}
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-8 max-w-5xl mx-auto justify-center">
-          {teamMembers.map((member) => (
-            <Link
+          {teamMembers.map((member, index) => (
+            <article
               key={member.name}
-              href={member.bioLink}
-              className="group block text-left space-y-4 max-w-[280px] sm:max-w-none mx-auto w-full"
+              className="group space-y-4 max-w-[280px] sm:max-w-none mx-auto w-full"
             >
               {/* Folder-shape Clipped Card */}
               <div
-                className="relative aspect-[3/4] bg-black/40 border border-emerald-900/50 transition-all duration-500 group-hover:bg-black/60 overflow-hidden shadow-xl"
+                className="relative aspect-[3/4] bg-black/40 border border-emerald-900/50 overflow-hidden shadow-xl"
                 style={{ clipPath: "url(#folder-clip)" }}
               >
                 <Image
-                  src={member.photo}
+                  src={teamImages[index] ?? ""}
                   alt={member.name}
                   fill
-                  className="object-contain object-bottom pt-8 px-4 pb-0 filter grayscale contrast-[1.05] group-hover:grayscale-0 group-hover:scale-[1.04] transition-all duration-500 ease-out"
+                  className="fine-group-scale-md object-contain object-bottom pt-8 px-4 pb-0 contrast-[1.05] transition-transform duration-300 ease-out"
                   sizes="(max-width: 768px) 100vw, 33vw"
                 />
                 {/* SVG Outline Border */}
                 <svg
-                  className="absolute inset-0 w-full h-full pointer-events-none stroke-white/20 group-hover:stroke-emerald-400/60 transition-colors duration-500"
+                  className="absolute inset-0 w-full h-full pointer-events-none stroke-white/20"
                   viewBox="0 0 100 100"
                   preserveAspectRatio="none"
                   fill="none"
@@ -82,14 +66,14 @@ export function TeamTeaser() {
 
               {/* Text Meta */}
               <div className="space-y-1 pl-2">
-                <h3 className="text-white font-bold text-xl group-hover:text-emerald-300 transition-colors duration-200">
+                <h3 className="text-white font-bold text-xl">
                   {member.name}
                 </h3>
                 <span className="text-emerald-200/70 text-xs uppercase tracking-wider block font-semibold">
                   {member.role}
                 </span>
               </div>
-            </Link>
+            </article>
           ))}
         </div>
 
@@ -102,7 +86,7 @@ export function TeamTeaser() {
             icon={<PiArrowRightBold size={13} />}
             iconPosition="right"
           >
-            Conoce más sobre nosotros
+            {t.teamTeaser.cta}
           </SlotButton>
         </div>
 

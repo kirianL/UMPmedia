@@ -1,9 +1,14 @@
+"use client";
+
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
+import { useLanguage } from "@/components/providers/language-provider";
+import { LanguageToggle } from "@/components/ui/language-toggle";
 
 export function Footer() {
   const currentYear = new Date().getFullYear();
+  const { t } = useLanguage();
 
   return (
     <footer className="w-full bg-[#f6f6f3] text-neutral-900 border-t border-neutral-200/60 pt-10 sm:pt-14 md:pt-16 overflow-hidden select-none">
@@ -14,45 +19,47 @@ export function Footer() {
           <div className="flex items-center gap-2.5 text-neutral-500">
             <span>&copy; {currentYear} UMP.</span>
             <span className="text-neutral-300">|</span>
-            <span className="text-neutral-400">Limón, Costa Rica</span>
+            <span className="text-neutral-400">{t.footer.location}</span>
           </div>
 
           {/* Right: Minimal Navigation Links */}
-          <nav aria-label="Enlaces del pie de página" className="flex flex-wrap items-center gap-5 sm:gap-8">
+          <nav aria-label={t.footer.navAria} className="flex flex-wrap items-center gap-5 sm:gap-8">
             <Link
               href="/portfolio"
               className="text-neutral-500 hover:text-neutral-950 transition-colors duration-150"
             >
-              Portafolio
+              {t.footer.portfolio}
             </Link>
             <Link
               href="/services"
               className="text-neutral-500 hover:text-neutral-950 transition-colors duration-150"
             >
-              Servicios
+              {t.footer.services}
             </Link>
             <Link
               href="/about"
               className="text-neutral-500 hover:text-neutral-950 transition-colors duration-150"
             >
-              Nosotros
+              {t.footer.about}
             </Link>
             <Link
               href="/news"
               className="text-neutral-500 hover:text-neutral-950 transition-colors duration-150"
             >
-              Noticias
+              {t.footer.news}
             </Link>
             <Link
               href="/contact"
               className="inline-flex items-center gap-1 text-neutral-950 font-bold hover:text-emerald-700 transition-colors duration-150 group"
             >
-              <span>Contacto</span>
+              <span>{t.footer.contact}</span>
               <ArrowUpRight
                 size={13}
                 className="transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
               />
             </Link>
+            <span aria-hidden className="hidden sm:block h-3 w-px bg-neutral-300" />
+            <LanguageToggle />
           </nav>
         </div>
       </div>
@@ -71,7 +78,7 @@ export function Footer() {
         {/* Scenic Caribbean Photo - Anchored to bottom to reveal boats and turquoise sea */}
         <Image
           src="/assets/Footer.jpeg"
-          alt="Costa caribeña de Limón - Ultimate Media Productions"
+          alt={t.footer.imageAlt}
           fill
           priority={false}
           quality={95}

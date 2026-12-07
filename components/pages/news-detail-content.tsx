@@ -23,6 +23,7 @@ import {
   PiCaretDown,
 } from "react-icons/pi";
 import { CTAFinal } from "@/components/sections/cta-final";
+import { useLanguage } from "@/components/providers/language-provider";
 import { NewsItem } from "@/lib/news-data";
 import { resolveNewsAuthors } from "@/lib/news-authors";
 import { Tooltip } from "@/components/motion/tooltip";
@@ -59,11 +60,12 @@ function AuthorFaces({
         <div className="flex -space-x-2 shrink-0">
           {authors.map((author) =>
             author.photo ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
+              <Image
                 key={author.id}
                 src={author.photo}
                 alt={author.name}
+                width={36}
+                height={36}
                 className="inline-block h-9 w-9 rounded-full ring-2 ring-white object-cover"
               />
             ) : (
@@ -87,12 +89,14 @@ function AuthorFaces({
 
 export function NewsDetailContent({ article }: NewsDetailContentProps) {
   const shouldReduceMotion = useReducedMotion();
+  const { t } = useLanguage();
+  const p = t.newsPage;
   const [copied, setCopied] = useState(false);
   const [activeSection, setActiveSection] = useState<string>("");
   const [isAboutOpen, setIsAboutOpen] = useState(false);
   const [mobileTocOpen, setMobileTocOpen] = useState(false);
   const resolvedAuthors = resolveNewsAuthors(article.authors);
-  const teamLabel = article.teamLabel || "Equipo Creativo UMP Media";
+  const teamLabel = article.teamLabel || p.teamLabel;
 
   // Calculate standardized dynamic reading time based on word count
   const readingTime = useMemo(() => {
@@ -106,7 +110,7 @@ export function NewsDetailContent({ article }: NewsDetailContentProps) {
   // Standardized TOC extraction from real article content headings
   const { processedHtml, tocItems } = useMemo(() => {
     // Clean up content styling for standardized light editorial presentation
-    let rawContent = article.content
+    const rawContent = article.content
       .replace(/text-white/g, "text-neutral-950 font-bold")
       .replace(/text-ump-secondary/g, "text-neutral-700");
 
@@ -268,16 +272,8 @@ export function NewsDetailContent({ article }: NewsDetailContentProps) {
 
   return (
     <div className="relative min-h-screen bg-[#f6f6f3] text-[#111111] selection:bg-emerald-600 selection:text-white overflow-x-clip">
-      {/* Main Container with Smooth Optical Reveal */}
-      <motion.div
-        initial={shouldReduceMotion ? false : { opacity: 0, y: 14 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{
-          duration: 0.45,
-          ease: [0.23, 1, 0.32, 1] as const,
-        }}
-        className="relative z-10 max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 pt-24 sm:pt-32 pb-20"
-      >
+      {/* Main Container */}
+      <div className="relative z-10 max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 pt-24 sm:pt-32 pb-20">
         
         {/* Mobile Header Bar (Navigation) */}
         <div className="lg:hidden mb-6">
@@ -285,7 +281,7 @@ export function NewsDetailContent({ article }: NewsDetailContentProps) {
             href="/news"
             className="group inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-neutral-500 hover:text-neutral-900 transition-colors py-1 mb-3"
           >
-            <ArrowLeft size={14} className="group-hover:-translate-x-1 transition-transform duration-300 ease-out" /> TODAS LAS NOTICIAS
+            <ArrowLeft size={14} className="group-hover:-translate-x-1 transition-transform duration-300 ease-out" /> {p.backToNews}
           </Link>
         </div>
 
@@ -296,9 +292,9 @@ export function NewsDetailContent({ article }: NewsDetailContentProps) {
               LEFT COLUMN (Table of Contents & About Card)
               ═════════════════════════════════════════════════════════ */}
           <motion.aside
-            initial={shouldReduceMotion ? false : { opacity: 0, y: 16 }}
+            initial={shouldReduceMotion ? false : { opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: 0.24, delay: 0.03, ease: [0.23, 1, 0.32, 1] }}
             className="hidden lg:block lg:col-span-3"
           >
             <div className="sticky top-28 space-y-6">
@@ -312,7 +308,7 @@ export function NewsDetailContent({ article }: NewsDetailContentProps) {
                 >
                   <span className="flex items-center gap-2 shrink-0 select-none pointer-events-none">
                     <PiInfo size={16} className="text-neutral-500 group-hover:text-black transition-colors shrink-0" />
-                    <span className="inline-block leading-none">Sobre UMP</span>
+                    <span className="inline-block leading-none">{p.aboutLabel}</span>
                   </span>
                   <span className="w-4 h-4 flex items-center justify-center shrink-0 pointer-events-none">
                     <PiCaretDown
@@ -338,16 +334,13 @@ export function NewsDetailContent({ article }: NewsDetailContentProps) {
                     >
                       <div className="pt-3 mt-3 border-t border-neutral-100 text-xs text-neutral-600 leading-relaxed space-y-2">
                         <p>
-                          Productora audiovisual y estudio creativo con base en Limón.
-                          Especialistas en video publicitario y corporativo, podcast,
-                          cobertura de eventos, redes sociales y soluciones digitales,
-                          con estándar profesional y proyección nacional.
+                          {p.aboutBody}
                         </p>
                         <Link
                           href="/about"
                           className="inline-flex items-center gap-1 text-[11px] font-bold text-neutral-900 hover:text-black uppercase tracking-wider transition-colors pt-0.5"
                         >
-                          Conoce más ▸
+                          {p.aboutMore} ▸
                         </Link>
                       </div>
                     </motion.div>
@@ -357,9 +350,9 @@ export function NewsDetailContent({ article }: NewsDetailContentProps) {
 
               {/* Table of Contents (Koyeb Reference Style) */}
               {tocItems.length > 0 && (
-                <nav aria-label="Tabla de contenidos" className="space-y-3 pt-2">
+                <nav aria-label={p.tocAria} className="space-y-3 pt-2">
                   <p className="text-[11px] font-mono uppercase tracking-[0.16em] text-neutral-400 font-bold select-none">
-                    TEMAS
+                    {p.topicsLabel}
                   </p>
 
                   <div className="relative border-l-2 border-neutral-200/90 pl-3.5 py-0.5 space-y-3">
@@ -399,12 +392,11 @@ export function NewsDetailContent({ article }: NewsDetailContentProps) {
               ═════════════════════════════════════════════════════════ */}
           <main className="lg:col-span-6">
             <motion.article
-              initial={shouldReduceMotion ? false : { opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
+              initial={shouldReduceMotion ? false : { y: 10 }}
+              animate={{ y: 0 }}
               transition={{
-                duration: 0.85,
-                delay: 0.08,
-                ease: [0.16, 1, 0.3, 1],
+                duration: 0.22,
+                ease: [0.23, 1, 0.32, 1],
               }}
               className="bg-white border border-neutral-200/80 rounded-2xl p-6 sm:p-10 md:p-12 shadow-[0_4px_24px_rgba(0,0,0,0.03)]"
             >
@@ -415,7 +407,7 @@ export function NewsDetailContent({ article }: NewsDetailContentProps) {
                   href="/news"
                   className="group inline-flex items-center gap-2 text-xs font-bold font-mono uppercase tracking-wider text-neutral-500 hover:text-neutral-950 transition-colors"
                 >
-                  <ArrowLeft size={13} className="group-hover:-translate-x-1 transition-transform duration-300 ease-out" /> TODAS LAS NOTICIAS
+                  <ArrowLeft size={13} className="group-hover:-translate-x-1 transition-transform duration-300 ease-out" /> {p.backToNews}
                 </Link>
               </div>
 
@@ -432,7 +424,7 @@ export function NewsDetailContent({ article }: NewsDetailContentProps) {
                   <span className="text-neutral-300 font-light">|</span>
                   <span className="flex items-center gap-1.5">
                     <Clock size={13} className="text-neutral-400" />
-                    {readingTime} MIN DE LECTURA
+                    {readingTime} {p.readingTimeSuffix}
                   </span>
                 </div>
 
@@ -442,26 +434,18 @@ export function NewsDetailContent({ article }: NewsDetailContentProps) {
                 </h1>
               </div>
 
-              {/* Featured Image with Silky Optical Focus Transition & Zero Layout Shift */}
+              {/* Featured Image */}
               <div className="relative mb-8 sm:mb-10 overflow-hidden rounded-2xl border border-neutral-200/80 bg-neutral-100 shadow-[0_8px_30px_rgba(0,0,0,0.03)]">
-                <motion.div
-                  initial={shouldReduceMotion ? false : { scale: 1.02, filter: "blur(2px)", opacity: 0.95 }}
-                  animate={{ scale: 1, filter: "blur(0px)", opacity: 1 }}
-                  transition={{
-                    duration: 0.8,
-                    ease: [0.16, 1, 0.3, 1],
-                  }}
-                  className="relative w-full aspect-[16/10] sm:aspect-[16/9]"
-                >
+                <div className="relative w-full aspect-[16/10] sm:aspect-[16/9]">
                   <Image
                     src={article.image}
-                    alt={article.title}
+                    alt={article.imageAlt ?? article.title}
                     fill
                     sizes="(max-width: 768px) 100vw, (max-width: 1200px) 60vw, 700px"
                     className="object-cover"
                     priority
                   />
-                </motion.div>
+                </div>
               </div>
 
               {/* Mobile Table of Contents Accordion (if headings exist) */}
@@ -473,7 +457,7 @@ export function NewsDetailContent({ article }: NewsDetailContentProps) {
                   >
                     <span className="flex items-center gap-2">
                       <Bookmark size={14} className="text-emerald-600" />
-                      ÍNDICE DE TEMAS ({completedSections.size}/{tocItems.length})
+                      {p.indexLabel} ({completedSections.size}/{tocItems.length})
                     </span>
                     <ChevronDown
                       size={15}
@@ -518,14 +502,14 @@ export function NewsDetailContent({ article }: NewsDetailContentProps) {
               <div className="lg:hidden mt-10 pt-6 border-t border-neutral-100 space-y-6">
                 <div>
                   <p className="text-[11px] font-mono uppercase tracking-wider text-neutral-400 font-bold mb-3">
-                    AUTORES
+                    {p.authorsLabel}
                   </p>
                   <AuthorFaces authors={resolvedAuthors} teamLabel={teamLabel} />
                 </div>
 
                 <div>
                   <p className="text-[11px] font-mono uppercase tracking-wider text-neutral-400 font-bold mb-3 select-none">
-                    COMPARTIR
+                    {p.shareLabel}
                   </p>
                   <div className="flex items-center gap-2">
                     <motion.button
@@ -625,9 +609,9 @@ export function NewsDetailContent({ article }: NewsDetailContentProps) {
               RIGHT COLUMN (Authors & Share - Desktop Sticky)
               ═════════════════════════════════════════════════════════ */}
           <motion.aside
-            initial={shouldReduceMotion ? false : { opacity: 0, y: 16 }}
+            initial={shouldReduceMotion ? false : { opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.22, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: 0.24, delay: 0.06, ease: [0.23, 1, 0.32, 1] }}
             className="hidden lg:block lg:col-span-3"
           >
             <div className="sticky top-28 space-y-8">
@@ -635,7 +619,7 @@ export function NewsDetailContent({ article }: NewsDetailContentProps) {
               {/* Authors Section (NO slash!) */}
               <div className="space-y-3">
                 <p className="text-[11px] font-mono uppercase tracking-[0.16em] text-neutral-400 font-bold select-none">
-                  AUTORES
+                  {p.authorsLabel}
                 </p>
 
                 <AuthorFaces authors={resolvedAuthors} teamLabel={teamLabel} card />
@@ -644,11 +628,11 @@ export function NewsDetailContent({ article }: NewsDetailContentProps) {
               {/* Share Section (NO slash!) */}
               <div className="space-y-3">
                 <p className="text-[11px] font-mono uppercase tracking-[0.16em] text-neutral-400 font-bold select-none">
-                  COMPARTIR
+                  {p.shareLabel}
                 </p>
 
                 <div className="flex items-center gap-2">
-                  <Tooltip content="Compartir en X" side="bottom" align="start">
+                  <Tooltip content={p.shareOnX} side="bottom" align="start">
                     <motion.button
                       onClick={() => handleShare("x")}
                       whileHover={{ y: -2, scale: 1.04 }}
@@ -660,7 +644,7 @@ export function NewsDetailContent({ article }: NewsDetailContentProps) {
                     </motion.button>
                   </Tooltip>
 
-                  <Tooltip content="Compartir en WhatsApp" side="bottom">
+                  <Tooltip content={p.shareOnWhatsApp} side="bottom">
                     <motion.button
                       onClick={() => handleShare("whatsapp")}
                       whileHover={{ y: -2, scale: 1.04 }}
@@ -672,7 +656,7 @@ export function NewsDetailContent({ article }: NewsDetailContentProps) {
                     </motion.button>
                   </Tooltip>
 
-                  <Tooltip content="Compartir en Facebook" side="bottom">
+                  <Tooltip content={p.shareOnFacebook} side="bottom">
                     <motion.button
                       onClick={() => handleShare("facebook")}
                       whileHover={{ y: -2, scale: 1.04 }}
@@ -684,7 +668,7 @@ export function NewsDetailContent({ article }: NewsDetailContentProps) {
                     </motion.button>
                   </Tooltip>
 
-                  <Tooltip content="Compartir en Instagram" side="bottom">
+                  <Tooltip content={p.shareOnInstagram} side="bottom">
                     <motion.button
                       onClick={() => handleShare("instagram")}
                       whileHover={{ y: -2, scale: 1.04 }}
@@ -696,7 +680,7 @@ export function NewsDetailContent({ article }: NewsDetailContentProps) {
                     </motion.button>
                   </Tooltip>
 
-                  <Tooltip content="Compartir en LinkedIn" side="bottom">
+                  <Tooltip content={p.shareOnLinkedIn} side="bottom">
                     <motion.button
                       onClick={() => handleShare("linkedin")}
                       whileHover={{ y: -2, scale: 1.04 }}
@@ -708,7 +692,7 @@ export function NewsDetailContent({ article }: NewsDetailContentProps) {
                     </motion.button>
                   </Tooltip>
 
-                  <Tooltip content={copied ? "Enlace copiado" : "Copiar enlace"} side="bottom" align="end">
+                  <Tooltip content={copied ? p.copiedLink : p.copyLink} side="bottom" align="end">
                     <motion.button
                       onClick={handleCopyLink}
                       whileHover={{ y: -2, scale: 1.04 }}
@@ -753,7 +737,7 @@ export function NewsDetailContent({ article }: NewsDetailContentProps) {
           </motion.aside>
 
         </div>
-      </motion.div>
+      </div>
 
       {/* Global CTA Section at bottom */}
       <CTAFinal />

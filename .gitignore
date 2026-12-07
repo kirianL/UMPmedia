@@ -44,3 +44,7 @@ next-env.d.ts
 public/assets/videos/Hero section UMPstudios.mp4
 public/assets/videos/DJI_0460.MP4
 public/assets/videos/DJI_0554.MP4
+
+# Local scratch captures and raw Instagram archive (track referenced files explicitly)
+/scratch/
+/public/assets/ig-ump/
