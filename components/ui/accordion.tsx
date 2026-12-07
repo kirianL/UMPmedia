@@ -27,6 +27,7 @@ const AccordionTrigger = React.forwardRef<
   <AccordionPrimitive.Header className="flex">
     <AccordionPrimitive.Trigger
       ref={ref}
+      data-no-scale=""
       className={cn(
         "flex flex-1 items-center justify-between py-4 font-medium transition-[color] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:no-underline focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 [&[data-state=open]>svg]:rotate-180",
         className,
@@ -34,7 +35,7 @@ const AccordionTrigger = React.forwardRef<
       {...props}
     >
       {children}
-      <ChevronDown className="h-4 w-4 shrink-0 transition-transform duration-200" />
+      <ChevronDown className="h-4 w-4 shrink-0 transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]" />
     </AccordionPrimitive.Trigger>
   </AccordionPrimitive.Header>
 ));
@@ -46,10 +47,15 @@ const AccordionContent = React.forwardRef<
 >(({ className, children, ...props }, ref) => (
   <AccordionPrimitive.Content
     ref={ref}
-    className="overflow-hidden text-sm data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down"
+    forceMount
+    className="group/accordion-content text-sm"
     {...props}
   >
-    <div className={cn("pb-4 pt-0", className)}>{children}</div>
+    <div className="grid grid-rows-[0fr] opacity-0 invisible pointer-events-none transition-[grid-template-rows,opacity,visibility] duration-250 ease-[cubic-bezier(0.23,1,0.32,1)] group-data-[state=open]/accordion-content:grid-rows-[1fr] group-data-[state=open]/accordion-content:opacity-100 group-data-[state=open]/accordion-content:visible group-data-[state=open]/accordion-content:pointer-events-auto motion-reduce:transition-none">
+      <div className="min-h-0 overflow-hidden">
+        <div className={cn("pb-4 pt-0", className)}>{children}</div>
+      </div>
+    </div>
   </AccordionPrimitive.Content>
 ));
 

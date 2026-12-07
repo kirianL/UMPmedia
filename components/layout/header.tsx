@@ -27,9 +27,10 @@ const MOBILE_LINKS = [
 ] as const;
 
 export function Header() {
-  const [isOpen, setIsOpen] = useState(false);
-  const [isScrolled, setIsScrolled] = useState(false);
   const pathname = usePathname();
+  const [openPath, setOpenPath] = useState<string | null>(null);
+  const [isScrolled, setIsScrolled] = useState(false);
+  const isOpen = openPath === pathname;
   const reduce = useReducedMotion();
   const scrolledRef = useRef(false);
   const { t } = useLanguage();
@@ -59,7 +60,7 @@ export function Header() {
   useEffect(() => {
     const handleResize = () => {
       if (window.innerWidth >= 768) {
-        setIsOpen(false);
+        setOpenPath(null);
       }
     };
     window.addEventListener("resize", handleResize);
@@ -127,7 +128,7 @@ export function Header() {
         {/* Mobile hamburger */}
         <button
           type="button"
-          onClick={() => setIsOpen(!isOpen)}
+          onClick={() => setOpenPath(isOpen ? null : pathname)}
           className="md:hidden z-[100000] p-2 relative w-10 h-10 flex flex-col items-center justify-center gap-[6px] focus:outline-none cursor-pointer"
           style={{
             color: textColor,
@@ -167,7 +168,7 @@ export function Header() {
         </button>
       </motion.header>
 
-      <MobileMenu isOpen={isOpen} onClose={() => setIsOpen(false)} />
+      <MobileMenu isOpen={isOpen} onClose={() => setOpenPath(null)} />
     </>
   );
 }
@@ -258,13 +259,21 @@ function MobileMenu({
   const { t } = useLanguage();
 
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen) {
+      document.body.style.overflow = "";
+      return;
+    }
     const originalOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => {
       document.body.style.overflow = originalOverflow;
     };
   }, [isOpen]);
+
+  const handleNavigate = () => {
+    document.body.style.overflow = "";
+    onClose();
+  };
 
   return (
     <div
@@ -280,7 +289,7 @@ function MobileMenu({
             <Link
               key={link.href}
               href={link.href}
-              onClick={onClose}
+              onClick={handleNavigate}
               tabIndex={isOpen ? 0 : -1}
               className="block text-center font-bold text-white tracking-tight text-2xl sm:text-3xl transition-colors duration-200 hover:text-emerald-400"
             >
@@ -293,7 +302,7 @@ function MobileMenu({
           <LanguageToggle tone="dark" />
           <SlotButton
             href="/contact"
-            onClick={onClose}
+            onClick={handleNavigate}
             variant="secondary"
             size="md"
             className="w-full max-w-xs justify-center"

@@ -69,11 +69,11 @@ function articleToHtml(article: ConvexNewsArticle) {
           )}</h3>`
         : "";
       const image = section.imageUrl
-        ? `<figure class="my-6 overflow-hidden rounded-2xl border border-neutral-200/80 bg-neutral-100"><img src="${escapeHtml(
+        ? `<figure class="my-6 relative aspect-[16/10] w-full overflow-hidden rounded-2xl border border-neutral-200/80 bg-neutral-100"><img src="${escapeHtml(
             section.imageUrl,
           )}" alt="${escapeHtml(
             section.title || "Foto de la sección",
-          )}" loading="lazy" decoding="async" class="w-full h-auto object-cover" /></figure>`
+          )}" loading="lazy" decoding="async" class="h-full w-full object-cover" /></figure>`
         : "";
       const link =
         section.linkUrl && /^https?:\/\//i.test(section.linkUrl)

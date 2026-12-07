@@ -65,31 +65,6 @@
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-
-  /* Animations */
-  --animate-accordion-down: accordion-down 0.22s cubic-bezier(0.23, 1, 0.32, 1);
-  --animate-accordion-up: accordion-up 0.2s cubic-bezier(0.23, 1, 0.32, 1);
-
-  @keyframes accordion-down {
-    from {
-      height: 0;
-      opacity: 0;
-    }
-    to {
-      height: var(--radix-accordion-content-height);
-      opacity: 1;
-    }
-  }
-  @keyframes accordion-up {
-    from {
-      height: var(--radix-accordion-content-height);
-      opacity: 1;
-    }
-    to {
-      height: 0;
-      opacity: 0;
-    }
-  }
 }
 
 /* Bespoke Sans — woff2 only (modern browsers) */
@@ -202,8 +177,8 @@
     pointer-events: none !important;
   }
 
-  button:active,
-  [role="button"]:active,
+  button:not([data-no-scale]):active,
+  [role="button"]:not([data-no-scale]):active,
   .btn-tactile:active {
     transform: scale(0.97) !important;
   }
@@ -308,34 +283,37 @@
   border-bottom-color: transparent;
 }
 
-/* Mobile hamburger: curtain reveals from the header, same path on close.
-   CSS transitions so open/close can reverse mid-flight instead of popping. */
+/* Mobile hamburger: clean opacity + subtle top drop so closing never wipes bottom-to-top. */
 .mobile-nav-overlay {
-  clip-path: inset(0 0 100% 0);
+  opacity: 0;
+  transform: translate3d(0, -6px, 0);
   pointer-events: none;
   visibility: hidden;
   transition:
-    clip-path 400ms var(--ease-drawer),
-    visibility 0s linear 400ms;
+    opacity 200ms var(--ease-out),
+    transform 200ms var(--ease-out),
+    visibility 0s linear 200ms;
 }
 
 .mobile-nav-overlay[data-open="true"] {
-  clip-path: inset(0 0 0 0);
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
   pointer-events: auto;
   visibility: visible;
   transition:
-    clip-path 400ms var(--ease-drawer),
+    opacity 220ms var(--ease-out),
+    transform 220ms var(--ease-out),
     visibility 0s linear 0s;
 }
 
 .mobile-nav-overlay__content {
   opacity: 0;
-  transition: opacity 220ms var(--ease-out);
+  transition: opacity 180ms var(--ease-out);
 }
 
 .mobile-nav-overlay[data-open="true"] .mobile-nav-overlay__content {
   opacity: 1;
-  transition-delay: 90ms;
+  transition-delay: 40ms;
 }
 
 .portfolio-item {
@@ -363,7 +341,7 @@
   }
 
   .mobile-nav-overlay {
-    clip-path: none;
+    transform: none;
     opacity: 0;
   }
 

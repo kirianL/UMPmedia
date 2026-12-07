@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useMemo } from "react";
+import { memo, useState, useEffect, useMemo } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
@@ -36,6 +36,16 @@ interface TocItem {
   id: string;
   title: string;
 }
+
+const ArticleBody = memo(function ArticleBody({ html }: { html: string }) {
+  return (
+    <div
+      id="article-body"
+      className="prose prose-neutral max-w-none text-neutral-700 leading-relaxed text-base sm:text-[17px] prose-p:my-5 prose-headings:font-black prose-headings:uppercase prose-headings:tracking-tight prose-headings:text-neutral-950 prose-a:text-emerald-700 prose-a:font-semibold hover:prose-a:underline"
+      dangerouslySetInnerHTML={{ __html: html }}
+    />
+  );
+});
 
 function AuthorFaces({
   authors,
@@ -218,12 +228,20 @@ export function NewsDetailContent({ article }: NewsDetailContentProps) {
   }, [tocItems]);
 
   const scrollToSection = (id: string) => {
-    const el = document.getElementById(id);
-    if (el) {
-      el.scrollIntoView({ behavior: "smooth", block: "start" });
+    setMobileTocOpen(false);
+    requestAnimationFrame(() => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const top = Math.max(
+        0,
+        el.getBoundingClientRect().top + window.scrollY - 104
+      );
+      window.scrollTo({
+        top,
+        behavior: shouldReduceMotion ? "auto" : "smooth",
+      });
       setActiveSection(id);
-      setMobileTocOpen(false);
-    }
+    });
   };
 
   const currentUrl = typeof window !== "undefined" ? window.location.href : "";
@@ -303,6 +321,7 @@ export function NewsDetailContent({ article }: NewsDetailContentProps) {
               <div className="bg-white border border-neutral-200/80 rounded-xl p-3.5 shadow-xs">
                 <button
                   type="button"
+                  data-no-scale=""
                   onClick={() => setIsAboutOpen(!isAboutOpen)}
                   className="w-full flex items-center justify-between text-left font-bold text-xs uppercase tracking-wider text-neutral-900 hover:text-black transition-colors select-none cursor-pointer group outline-none focus:outline-none"
                 >
@@ -362,6 +381,8 @@ export function NewsDetailContent({ article }: NewsDetailContentProps) {
                       return (
                         <button
                           key={item.id}
+                          type="button"
+                          data-no-scale=""
                           onClick={() => scrollToSection(item.id)}
                           className={`group relative block w-full text-left text-xs font-mono uppercase tracking-wider leading-snug transition-colors duration-150 cursor-pointer ${
                             isActive
@@ -369,14 +390,12 @@ export function NewsDetailContent({ article }: NewsDetailContentProps) {
                               : "text-neutral-400 hover:text-neutral-800 font-normal"
                           }`}
                         >
-                          {/* Active Black Indicator Bar directly on the left border */}
-                          {isActive && (
-                            <motion.span
-                              layoutId="active-toc-bar"
-                              className="absolute -left-[16px] top-0 bottom-0 w-[2.5px] bg-neutral-950 rounded-xs"
-                              transition={{ duration: 0.18, ease: [0.23, 1, 0.32, 1] }}
-                            />
-                          )}
+                          <span
+                            aria-hidden="true"
+                            className={`absolute -left-[16px] top-0 bottom-0 w-[2.5px] rounded-xs bg-neutral-950 transition-[opacity,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] ${
+                              isActive ? "scale-y-100 opacity-100" : "scale-y-50 opacity-0"
+                            }`}
+                          />
                           <span className="block">{item.title}</span>
                         </button>
                       );
@@ -391,15 +410,7 @@ export function NewsDetailContent({ article }: NewsDetailContentProps) {
               CENTER COLUMN (Main Standard Article Card)
               ═════════════════════════════════════════════════════════ */}
           <main className="lg:col-span-6">
-            <motion.article
-              initial={shouldReduceMotion ? false : { y: 10 }}
-              animate={{ y: 0 }}
-              transition={{
-                duration: 0.22,
-                ease: [0.23, 1, 0.32, 1],
-              }}
-              className="bg-white border border-neutral-200/80 rounded-2xl p-6 sm:p-10 md:p-12 shadow-[0_4px_24px_rgba(0,0,0,0.03)]"
-            >
+            <article className="bg-white border border-neutral-200/80 rounded-2xl p-6 sm:p-10 md:p-12 shadow-[0_4px_24px_rgba(0,0,0,0.03)]">
               
               {/* Desktop Breadcrumb Navigation */}
               <div className="hidden lg:flex items-center mb-6 pb-2 border-b border-neutral-100">
@@ -452,6 +463,8 @@ export function NewsDetailContent({ article }: NewsDetailContentProps) {
               {tocItems.length > 0 && (
                 <div className="lg:hidden mb-8 border border-neutral-200 rounded-xl p-3.5 bg-neutral-50/80">
                   <button
+                    type="button"
+                    data-no-scale=""
                     onClick={() => setMobileTocOpen(!mobileTocOpen)}
                     className="w-full flex items-center justify-between text-xs font-mono uppercase tracking-wider font-bold text-neutral-800 cursor-pointer"
                   >
@@ -472,6 +485,8 @@ export function NewsDetailContent({ article }: NewsDetailContentProps) {
                       {tocItems.map((item) => (
                         <button
                           key={item.id}
+                          type="button"
+                          data-no-scale=""
                           onClick={() => scrollToSection(item.id)}
                           className="w-full text-left text-xs font-mono uppercase py-1.5 px-2 rounded-md hover:bg-neutral-200/50 text-neutral-700 flex items-center justify-between cursor-pointer"
                         >
@@ -492,11 +507,7 @@ export function NewsDetailContent({ article }: NewsDetailContentProps) {
               )}
 
               {/* Standard Article Body */}
-              <div
-                id="article-body"
-                className="prose prose-neutral max-w-none text-neutral-700 leading-relaxed text-base sm:text-[17px] prose-p:my-5 prose-headings:font-black prose-headings:uppercase prose-headings:tracking-tight prose-headings:text-neutral-950 prose-a:text-emerald-700 prose-a:font-semibold hover:prose-a:underline"
-                dangerouslySetInnerHTML={{ __html: processedHtml }}
-              />
+              <ArticleBody html={processedHtml} />
 
               {/* Mobile Authors and Share Section */}
               <div className="lg:hidden mt-10 pt-6 border-t border-neutral-100 space-y-6">
@@ -512,65 +523,59 @@ export function NewsDetailContent({ article }: NewsDetailContentProps) {
                     {p.shareLabel}
                   </p>
                   <div className="flex items-center gap-2">
-                    <motion.button
+                    <button
+                      type="button"
                       onClick={() => handleShare("x")}
-                      whileHover={{ y: -2, scale: 1.04 }}
-                      whileTap={{ scale: 0.97 }}
-                      transition={{ duration: 0.16, ease: [0.23, 1, 0.32, 1] }}
-                      className="w-10 h-10 rounded-lg bg-white hover:bg-black border border-neutral-200/80 hover:border-black flex items-center justify-center text-neutral-800 hover:text-white transition-colors duration-200 shadow-xs cursor-pointer"
+                      aria-label={p.shareOnX}
+                      className="w-10 h-10 rounded-lg bg-white border border-neutral-200/80 flex items-center justify-center text-neutral-800 transition-[transform,background-color,border-color,color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] shadow-xs cursor-pointer [@media(hover:hover)_and_(pointer:fine)]:hover:-translate-y-0.5 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-black [@media(hover:hover)_and_(pointer:fine)]:hover:border-black [@media(hover:hover)_and_(pointer:fine)]:hover:text-white"
                     >
                       <PiXLogoBold size={17} />
-                    </motion.button>
+                    </button>
 
-                    <motion.button
+                    <button
+                      type="button"
                       onClick={() => handleShare("whatsapp")}
-                      whileHover={{ y: -2, scale: 1.04 }}
-                      whileTap={{ scale: 0.97 }}
-                      transition={{ duration: 0.16, ease: [0.23, 1, 0.32, 1] }}
-                      className="w-10 h-10 rounded-lg bg-white hover:bg-[#25D366] border border-neutral-200/80 hover:border-[#25D366] flex items-center justify-center text-neutral-800 hover:text-white transition-colors duration-200 shadow-xs cursor-pointer"
+                      aria-label={p.shareOnWhatsApp}
+                      className="w-10 h-10 rounded-lg bg-white border border-neutral-200/80 flex items-center justify-center text-neutral-800 transition-[transform,background-color,border-color,color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] shadow-xs cursor-pointer [@media(hover:hover)_and_(pointer:fine)]:hover:-translate-y-0.5 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-[#25D366] [@media(hover:hover)_and_(pointer:fine)]:hover:border-[#25D366] [@media(hover:hover)_and_(pointer:fine)]:hover:text-white"
                     >
                       <PiWhatsappLogoBold size={18} />
-                    </motion.button>
+                    </button>
 
-                    <motion.button
+                    <button
+                      type="button"
                       onClick={() => handleShare("facebook")}
-                      whileHover={{ y: -2, scale: 1.04 }}
-                      whileTap={{ scale: 0.97 }}
-                      transition={{ duration: 0.16, ease: [0.23, 1, 0.32, 1] }}
-                      className="w-10 h-10 rounded-lg bg-white hover:bg-[#1877F2] border border-neutral-200/80 hover:border-[#1877F2] flex items-center justify-center text-neutral-800 hover:text-white transition-colors duration-200 shadow-xs cursor-pointer"
+                      aria-label={p.shareOnFacebook}
+                      className="w-10 h-10 rounded-lg bg-white border border-neutral-200/80 flex items-center justify-center text-neutral-800 transition-[transform,background-color,border-color,color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] shadow-xs cursor-pointer [@media(hover:hover)_and_(pointer:fine)]:hover:-translate-y-0.5 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-[#1877F2] [@media(hover:hover)_and_(pointer:fine)]:hover:border-[#1877F2] [@media(hover:hover)_and_(pointer:fine)]:hover:text-white"
                     >
                       <PiFacebookLogoBold size={18} />
-                    </motion.button>
+                    </button>
 
-                    <motion.button
+                    <button
+                      type="button"
                       onClick={() => handleShare("instagram")}
-                      whileHover={{ y: -2, scale: 1.04 }}
-                      whileTap={{ scale: 0.97 }}
-                      transition={{ duration: 0.16, ease: [0.23, 1, 0.32, 1] }}
-                      className="w-10 h-10 rounded-lg bg-white hover:bg-[#E1306C] border border-neutral-200/80 hover:border-[#E1306C] flex items-center justify-center text-neutral-800 hover:text-white transition-colors duration-200 shadow-xs cursor-pointer"
+                      aria-label={p.shareOnInstagram}
+                      className="w-10 h-10 rounded-lg bg-white border border-neutral-200/80 flex items-center justify-center text-neutral-800 transition-[transform,background-color,border-color,color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] shadow-xs cursor-pointer [@media(hover:hover)_and_(pointer:fine)]:hover:-translate-y-0.5 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-[#E1306C] [@media(hover:hover)_and_(pointer:fine)]:hover:border-[#E1306C] [@media(hover:hover)_and_(pointer:fine)]:hover:text-white"
                     >
                       <PiInstagramLogoBold size={18} />
-                    </motion.button>
+                    </button>
 
-                    <motion.button
+                    <button
+                      type="button"
                       onClick={() => handleShare("linkedin")}
-                      whileHover={{ y: -2, scale: 1.04 }}
-                      whileTap={{ scale: 0.97 }}
-                      transition={{ duration: 0.16, ease: [0.23, 1, 0.32, 1] }}
-                      className="w-10 h-10 rounded-lg bg-white hover:bg-[#0A66C2] border border-neutral-200/80 hover:border-[#0A66C2] flex items-center justify-center text-neutral-800 hover:text-white transition-colors duration-200 shadow-xs cursor-pointer"
+                      aria-label={p.shareOnLinkedIn}
+                      className="w-10 h-10 rounded-lg bg-white border border-neutral-200/80 flex items-center justify-center text-neutral-800 transition-[transform,background-color,border-color,color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] shadow-xs cursor-pointer [@media(hover:hover)_and_(pointer:fine)]:hover:-translate-y-0.5 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-[#0A66C2] [@media(hover:hover)_and_(pointer:fine)]:hover:border-[#0A66C2] [@media(hover:hover)_and_(pointer:fine)]:hover:text-white"
                     >
                       <PiLinkedinLogoBold size={18} />
-                    </motion.button>
+                    </button>
 
-                    <motion.button
+                    <button
+                      type="button"
                       onClick={handleCopyLink}
-                      whileHover={{ y: -2, scale: 1.04 }}
-                      whileTap={{ scale: 0.97 }}
-                      transition={{ duration: 0.16, ease: [0.23, 1, 0.32, 1] }}
-                      className={`w-10 h-10 rounded-lg border flex items-center justify-center relative overflow-hidden transition-colors duration-200 cursor-pointer shadow-xs ${
+                      aria-label={copied ? p.copiedLink : p.copyLink}
+                      className={`w-10 h-10 rounded-lg border flex items-center justify-center relative overflow-hidden transition-[transform,background-color,border-color,color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] cursor-pointer shadow-xs [@media(hover:hover)_and_(pointer:fine)]:hover:-translate-y-0.5 ${
                         copied
                           ? "bg-neutral-950 border-neutral-950 text-white"
-                          : "bg-white hover:bg-neutral-950 hover:border-neutral-950 hover:text-white border-neutral-200/80 text-neutral-800"
+                          : "bg-white border-neutral-200/80 text-neutral-800 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-neutral-950 [@media(hover:hover)_and_(pointer:fine)]:hover:border-neutral-950 [@media(hover:hover)_and_(pointer:fine)]:hover:text-white"
                       }`}
                     >
                       <AnimatePresence mode="wait" initial={false}>
@@ -598,11 +603,11 @@ export function NewsDetailContent({ article }: NewsDetailContentProps) {
                           </motion.span>
                         )}
                       </AnimatePresence>
-                    </motion.button>
+                    </button>
                   </div>
                 </div>
               </div>
-            </motion.article>
+            </article>
           </main>
 
           {/* ═════════════════════════════════════════════════════════
@@ -633,75 +638,69 @@ export function NewsDetailContent({ article }: NewsDetailContentProps) {
 
                 <div className="flex items-center gap-2">
                   <Tooltip content={p.shareOnX} side="bottom" align="start">
-                    <motion.button
+                    <button
+                      type="button"
                       onClick={() => handleShare("x")}
-                      whileHover={{ y: -2, scale: 1.04 }}
-                      whileTap={{ scale: 0.97 }}
-                      transition={{ duration: 0.16, ease: [0.23, 1, 0.32, 1] }}
-                      className="w-10 h-10 rounded-lg bg-white hover:bg-black border border-neutral-200/80 hover:border-black flex items-center justify-center text-neutral-800 hover:text-white transition-colors duration-200 shadow-xs cursor-pointer"
+                      aria-label={p.shareOnX}
+                      className="w-10 h-10 rounded-lg bg-white border border-neutral-200/80 flex items-center justify-center text-neutral-800 transition-[transform,background-color,border-color,color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] shadow-xs cursor-pointer [@media(hover:hover)_and_(pointer:fine)]:hover:-translate-y-0.5 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-black [@media(hover:hover)_and_(pointer:fine)]:hover:border-black [@media(hover:hover)_and_(pointer:fine)]:hover:text-white"
                     >
                       <PiXLogoBold size={17} />
-                    </motion.button>
+                    </button>
                   </Tooltip>
 
                   <Tooltip content={p.shareOnWhatsApp} side="bottom">
-                    <motion.button
+                    <button
+                      type="button"
                       onClick={() => handleShare("whatsapp")}
-                      whileHover={{ y: -2, scale: 1.04 }}
-                      whileTap={{ scale: 0.97 }}
-                      transition={{ duration: 0.16, ease: [0.23, 1, 0.32, 1] }}
-                      className="w-10 h-10 rounded-lg bg-white hover:bg-[#25D366] border border-neutral-200/80 hover:border-[#25D366] flex items-center justify-center text-neutral-800 hover:text-white transition-colors duration-200 shadow-xs cursor-pointer"
+                      aria-label={p.shareOnWhatsApp}
+                      className="w-10 h-10 rounded-lg bg-white border border-neutral-200/80 flex items-center justify-center text-neutral-800 transition-[transform,background-color,border-color,color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] shadow-xs cursor-pointer [@media(hover:hover)_and_(pointer:fine)]:hover:-translate-y-0.5 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-[#25D366] [@media(hover:hover)_and_(pointer:fine)]:hover:border-[#25D366] [@media(hover:hover)_and_(pointer:fine)]:hover:text-white"
                     >
                       <PiWhatsappLogoBold size={18} />
-                    </motion.button>
+                    </button>
                   </Tooltip>
 
                   <Tooltip content={p.shareOnFacebook} side="bottom">
-                    <motion.button
+                    <button
+                      type="button"
                       onClick={() => handleShare("facebook")}
-                      whileHover={{ y: -2, scale: 1.04 }}
-                      whileTap={{ scale: 0.97 }}
-                      transition={{ duration: 0.16, ease: [0.23, 1, 0.32, 1] }}
-                      className="w-10 h-10 rounded-lg bg-white hover:bg-[#1877F2] border border-neutral-200/80 hover:border-[#1877F2] flex items-center justify-center text-neutral-800 hover:text-white transition-colors duration-200 shadow-xs cursor-pointer"
+                      aria-label={p.shareOnFacebook}
+                      className="w-10 h-10 rounded-lg bg-white border border-neutral-200/80 flex items-center justify-center text-neutral-800 transition-[transform,background-color,border-color,color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] shadow-xs cursor-pointer [@media(hover:hover)_and_(pointer:fine)]:hover:-translate-y-0.5 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-[#1877F2] [@media(hover:hover)_and_(pointer:fine)]:hover:border-[#1877F2] [@media(hover:hover)_and_(pointer:fine)]:hover:text-white"
                     >
                       <PiFacebookLogoBold size={18} />
-                    </motion.button>
+                    </button>
                   </Tooltip>
 
                   <Tooltip content={p.shareOnInstagram} side="bottom">
-                    <motion.button
+                    <button
+                      type="button"
                       onClick={() => handleShare("instagram")}
-                      whileHover={{ y: -2, scale: 1.04 }}
-                      whileTap={{ scale: 0.97 }}
-                      transition={{ duration: 0.16, ease: [0.23, 1, 0.32, 1] }}
-                      className="w-10 h-10 rounded-lg bg-white hover:bg-[#E1306C] border border-neutral-200/80 hover:border-[#E1306C] flex items-center justify-center text-neutral-800 hover:text-white transition-colors duration-200 shadow-xs cursor-pointer"
+                      aria-label={p.shareOnInstagram}
+                      className="w-10 h-10 rounded-lg bg-white border border-neutral-200/80 flex items-center justify-center text-neutral-800 transition-[transform,background-color,border-color,color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] shadow-xs cursor-pointer [@media(hover:hover)_and_(pointer:fine)]:hover:-translate-y-0.5 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-[#E1306C] [@media(hover:hover)_and_(pointer:fine)]:hover:border-[#E1306C] [@media(hover:hover)_and_(pointer:fine)]:hover:text-white"
                     >
                       <PiInstagramLogoBold size={18} />
-                    </motion.button>
+                    </button>
                   </Tooltip>
 
                   <Tooltip content={p.shareOnLinkedIn} side="bottom">
-                    <motion.button
+                    <button
+                      type="button"
                       onClick={() => handleShare("linkedin")}
-                      whileHover={{ y: -2, scale: 1.04 }}
-                      whileTap={{ scale: 0.97 }}
-                      transition={{ duration: 0.16, ease: [0.23, 1, 0.32, 1] }}
-                      className="w-10 h-10 rounded-lg bg-white hover:bg-[#0A66C2] border border-neutral-200/80 hover:border-[#0A66C2] flex items-center justify-center text-neutral-800 hover:text-white transition-colors duration-200 shadow-xs cursor-pointer"
+                      aria-label={p.shareOnLinkedIn}
+                      className="w-10 h-10 rounded-lg bg-white border border-neutral-200/80 flex items-center justify-center text-neutral-800 transition-[transform,background-color,border-color,color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] shadow-xs cursor-pointer [@media(hover:hover)_and_(pointer:fine)]:hover:-translate-y-0.5 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-[#0A66C2] [@media(hover:hover)_and_(pointer:fine)]:hover:border-[#0A66C2] [@media(hover:hover)_and_(pointer:fine)]:hover:text-white"
                     >
                       <PiLinkedinLogoBold size={18} />
-                    </motion.button>
+                    </button>
                   </Tooltip>
 
                   <Tooltip content={copied ? p.copiedLink : p.copyLink} side="bottom" align="end">
-                    <motion.button
+                    <button
+                      type="button"
                       onClick={handleCopyLink}
-                      whileHover={{ y: -2, scale: 1.04 }}
-                      whileTap={{ scale: 0.97 }}
-                      transition={{ duration: 0.16, ease: [0.23, 1, 0.32, 1] }}
-                      className={`w-10 h-10 rounded-lg border flex items-center justify-center relative overflow-hidden transition-colors duration-200 cursor-pointer shadow-xs ${
+                      aria-label={copied ? p.copiedLink : p.copyLink}
+                      className={`w-10 h-10 rounded-lg border flex items-center justify-center relative overflow-hidden transition-[transform,background-color,border-color,color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] cursor-pointer shadow-xs [@media(hover:hover)_and_(pointer:fine)]:hover:-translate-y-0.5 ${
                         copied
                           ? "bg-neutral-950 border-neutral-950 text-white"
-                          : "bg-white hover:bg-neutral-950 hover:border-neutral-950 hover:text-white border-neutral-200/80 text-neutral-800"
+                          : "bg-white border-neutral-200/80 text-neutral-800 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-neutral-950 [@media(hover:hover)_and_(pointer:fine)]:hover:border-neutral-950 [@media(hover:hover)_and_(pointer:fine)]:hover:text-white"
                       }`}
                     >
                       <AnimatePresence mode="wait" initial={false}>
@@ -729,7 +728,7 @@ export function NewsDetailContent({ article }: NewsDetailContentProps) {
                           </motion.span>
                         )}
                       </AnimatePresence>
-                    </motion.button>
+                    </button>
                   </Tooltip>
                 </div>
               </div>

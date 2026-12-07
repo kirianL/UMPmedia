@@ -15,60 +15,41 @@ import {
 } from "@/components/ui/accordion";
 import { PiArrowRightBold, PiClockBold } from "react-icons/pi";
 import { useLanguage } from "@/components/providers/language-provider";
-import type { Locale } from "@/lib/i18n";
+import { cn } from "@/lib/utils";
 
 interface ServiceMedia {
   id: string;
   imageSrc: string;
   portfolioHref: string;
-  photoAlt: Record<Locale, string>;
+  objectPosition?: string;
 }
 
 const SERVICE_MEDIA: ServiceMedia[] = [
   {
     id: "audiovisual",
-    imageSrc: "/portfolio/productions/BuscandoAlDealer/BusquedaDealer_TL.jpg",
-    portfolioHref: "/portfolio/buscando-al-dealer",
-    photoAlt: {
-      es: "Fotografía de producción de la serie Buscando al dealer en locación",
-      en: "On-location production still from the series Buscando al dealer",
-    },
-  },
-  {
-    id: "brands-commercials",
-    imageSrc: "/assets/videos/showcase/publicidad-1.jpg",
+    imageSrc: "/assets/images/Panasonic HC-X1000/Panasonic HC-X1000-detalles.jpeg",
     portfolioHref: "/portfolio",
-    photoAlt: {
-      es: "Fotografía de una pieza publicitaria producida por UMP",
-      en: "Still from an advertising piece produced by UMP",
-    },
   },
   {
-    id: "music-artists",
-    imageSrc: "/assets/videos/showcase/podcast-1.jpg",
+    id: "social-content",
+    imageSrc: "/assets/ig-ump/producciones/2026-11-23_21-34-49_UTC_1.jpg",
     portfolioHref: "/portfolio",
-    photoAlt: {
-      es: "Sesión de grabación y contenido audiovisual para artistas en UMP",
-      en: "Recording and audiovisual content session for artists at UMP",
-    },
+    objectPosition: "object-[center_45%]",
   },
   {
-    id: "branding-photo",
-    imageSrc: "/portfolio/Branding/SazonColombiano/SazonColombiano.jpeg",
+    id: "events-streaming",
+    imageSrc: "/assets/images/YOLOLIV YoloBox Extreme/YOLOLIV YoloBox Extreme detalles 2.jpeg",
+    portfolioHref: "/portfolio",
+  },
+  {
+    id: "drone-post",
+    imageSrc: "/assets/images/DJI Mini 3 Pro/DJI Mini 3 Pro Detalles.jpeg",
+    portfolioHref: "/portfolio",
+  },
+  {
+    id: "photo-branding",
+    imageSrc: "/portfolio/Branding/SazonColombiano/image.png",
     portfolioHref: "/portfolio/sazon-colombiano",
-    photoAlt: {
-      es: "Fotografía de identidad de marca para Sazón Colombiano",
-      en: "Brand identity photo for Sazón Colombiano",
-    },
-  },
-  {
-    id: "events-post",
-    imageSrc: "/assets/videos/showcase/presentacion-1.jpg",
-    portfolioHref: "/portfolio",
-    photoAlt: {
-      es: "Cobertura audiovisual de una presentación en vivo",
-      en: "Audiovisual coverage of a live presentation",
-    },
   },
 ];
 
@@ -148,10 +129,10 @@ export function ServicesContent() {
                   <div className="relative aspect-[16/10] w-full overflow-hidden rounded-lg bg-neutral-100">
                     <Image
                       src={service.imageSrc}
-                      alt={service.photoAlt[locale]}
+                      alt={service.imageAlt}
                       fill
                       sizes="(max-width: 768px) 100vw, 50vw"
-                      className="scale-[1.03] object-cover"
+                      className={cn("object-cover", service.objectPosition)}
                     />
                   </div>
                 </Link>
@@ -316,7 +297,7 @@ export function ServicesContent() {
                 <AccordionTrigger className="py-4 text-left text-sm font-bold text-neutral-950 sm:text-base [@media(hover:hover)_and_(pointer:fine)]:hover:text-emerald-700">
                   {faq.question}
                 </AccordionTrigger>
-                <AccordionContent className="pb-4 text-xs font-normal leading-relaxed text-neutral-600 sm:text-sm">
+                <AccordionContent className="text-xs font-normal leading-relaxed text-neutral-600 sm:text-sm">
                   {faq.answer}
                 </AccordionContent>
               </AccordionItem>
