@@ -129,7 +129,7 @@ export const fallbackPortfolio: PortfolioProject[] = [
     client: "Sazón Colombiano",
     deliverables: "Marca, sistema gráfico, fotografía de producto",
     excerpt: "Identidad y fotografía para un restaurante de cocina colombiana.",
-    coverImage: "/portfolio/Branding/SazonColombiano/SazonColombiano.jpeg",
+    coverImage: "/portfolio/Branding/SazonColombiano/sazon-logo.webp",
     lead: "Un sistema de marca que actualiza la presencia del restaurante sin perder el origen.",
     story: [
       "El trabajo cubre menú, empaque, digital y salón. La fotografía se apoya en textura, color y luz cálida.",
@@ -141,12 +141,28 @@ export const fallbackPortfolio: PortfolioProject[] = [
     ],
     gallery: [
       {
-        src: "/portfolio/Branding/SazonColombiano/image.png",
-        alt: "Identidad visual",
+        src: "/portfolio/Branding/SazonColombiano/sazon-empaque-bowl.webp",
+        alt: "Empaque y presentación visual de producto para Sazón Colombiano",
       },
       {
-        src: "/portfolio/Branding/SazonColombiano/SazonColombiano.jpeg",
-        alt: "Emblema",
+        src: "/portfolio/Branding/SazonColombiano/sazon-aplicaciones.webp",
+        alt: "Aplicaciones gráficas, pines, posavasos y etiquetas de Sazón Colombiano",
+      },
+      {
+        src: "/portfolio/Branding/SazonColombiano/sazon-bolsa-amarillo.webp",
+        alt: "Bolsa kraft y bowl corporativo de Sazón Colombiano sobre fondo amarillo",
+      },
+      {
+        src: "/portfolio/Branding/SazonColombiano/sazon-empaque-naranja.webp",
+        alt: "Empaque ilustrado con patrón gráfico y bowl de Sazón Colombiano",
+      },
+      {
+        src: "/portfolio/Branding/SazonColombiano/sazon-uniforme-tarjetas.webp",
+        alt: "Uniforme, tarjeta de fidelidad y pines impresos de Sazón Colombiano",
+      },
+      {
+        src: "/portfolio/Branding/SazonColombiano/sazon-logo.webp",
+        alt: "Logotipo e identidad principal diseñada para Sazón Colombiano",
       },
     ],
   },

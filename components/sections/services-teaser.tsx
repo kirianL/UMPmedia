@@ -13,7 +13,7 @@ const SERVICE_IMAGES = [
   "/portfolio/productions/BuscandoAlDealer/BusquedaDealer_TL.jpg",
   "/assets/images/Panasonic HC-X1000/Panasonic HC-X1000-detalles.jpeg",
   "/portfolio/productions/LosChances/LosChances.jpg",
-  "/portfolio/Branding/SazonColombiano/SazonColombiano.jpeg",
+  "/portfolio/Branding/SazonColombiano/sazon-logo.webp",
   "/assets/images/UMP-miniatura.png",
 ];
 

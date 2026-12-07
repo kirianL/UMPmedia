@@ -73,12 +73,34 @@ async function fetchConvex<T>(path: string): Promise<T | null> {
   }
 }
 
+const CURATED_LOCAL_MEDIA_SLUGS = new Set(["sazon-colombiano"]);
+
+function applyCuratedLocalMedia(
+  project: PortfolioProject,
+  includeGallery: boolean,
+): PortfolioProject {
+  if (!CURATED_LOCAL_MEDIA_SLUGS.has(project.slug)) {
+    return project;
+  }
+  const local = getFallbackProject(project.slug);
+  if (!local) {
+    return project;
+  }
+  return {
+    ...project,
+    coverImage: local.coverImage,
+    ...(includeGallery ? { gallery: local.gallery } : {}),
+  };
+}
+
 export async function getPortfolioProjects(): Promise<PortfolioProject[]> {
   const remote = await fetchConvex<ConvexPortfolioCard[]>("/public/portfolio");
   if (!remote || remote.length === 0) {
     return fallbackPortfolio;
   }
-  return remote.map(cardToProject);
+  return remote.map((project) =>
+    applyCuratedLocalMedia(cardToProject(project), false),
+  );
 }
 
 export async function getPortfolioProject(
@@ -88,7 +110,7 @@ export async function getPortfolioProject(
     `/public/portfolio/${encodeURIComponent(slug)}`,
   );
   if (remote && !("error" in remote)) {
-    return detailToProject(remote);
+    return applyCuratedLocalMedia(detailToProject(remote), true);
   }
   return getFallbackProject(slug);
 }

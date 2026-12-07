@@ -99,10 +99,10 @@ const SERVICE_MEDIA: ServiceMedia[] = [
   },
   {
     id: "design-social",
-    imageSrc: "/portfolio/Branding/SazonColombiano/image.png",
+    imageSrc: "/portfolio/Branding/SazonColombiano/sazon-empaque-bowl.webp",
     gallery: [
       {
-        src: "/portfolio/Branding/SazonColombiano/image.png",
+        src: "/portfolio/Branding/SazonColombiano/sazon-empaque-bowl.webp",
         objectPosition: "object-center",
         alt: {
           es: "Empaque y presentación visual de producto para Sazón Colombiano",
@@ -110,7 +110,7 @@ const SERVICE_MEDIA: ServiceMedia[] = [
         },
       },
       {
-        src: "/portfolio/Branding/SazonColombiano/image copy 2.png",
+        src: "/portfolio/Branding/SazonColombiano/sazon-aplicaciones.webp",
         objectPosition: "object-center",
         alt: {
           es: "Aplicaciones gráficas, pines, posavasos y etiquetas de Sazón Colombiano",
@@ -118,24 +118,31 @@ const SERVICE_MEDIA: ServiceMedia[] = [
         },
       },
       {
-        src: "/portfolio/Branding/SazonColombiano/image copy 3.png",
+        src: "/portfolio/Branding/SazonColombiano/sazon-bolsa-amarillo.webp",
         objectPosition: "object-center",
         alt: {
-          es: "Uniforme, tarjeta de fidelidad y piezas impresas de Sazón Colombiano",
-          en: "Branded shirt, loyalty card and print pieces for Sazón Colombiano",
+          es: "Bolsa kraft y bowl corporativo de Sazón Colombiano sobre fondo amarillo",
+          en: "Kraft bag and branded bowl for Sazón Colombiano on yellow backdrop",
         },
       },
       {
-        src: "/portfolio/Branding/SazonColombiano/image copy.png",
-        fit: "contain",
-        backdrop: "linear-gradient(90deg, #FDD303 50%, #F3B929 50%)",
+        src: "/portfolio/Branding/SazonColombiano/sazon-empaque-naranja.webp",
+        objectPosition: "object-center",
         alt: {
-          es: "Comparativa de rebranding antes y después para Sazón Colombiano",
-          en: "Before and after rebranding comparison for Sazón Colombiano",
+          es: "Empaque ilustrado con patrón gráfico y bowl de Sazón Colombiano",
+          en: "Illustrated takeout bag and branded bowl for Sazón Colombiano",
         },
       },
       {
-        src: "/portfolio/Branding/SazonColombiano/SazonColombiano.jpeg",
+        src: "/portfolio/Branding/SazonColombiano/sazon-uniforme-tarjetas.webp",
+        objectPosition: "object-center",
+        alt: {
+          es: "Uniforme, tarjeta de fidelidad y pines impresos de Sazón Colombiano",
+          en: "Branded shirt, loyalty card and printed pins for Sazón Colombiano",
+        },
+      },
+      {
+        src: "/portfolio/Branding/SazonColombiano/sazon-logo.webp",
         objectPosition: "object-center",
         alt: {
           es: "Logotipo e identidad principal diseñada para Sazón Colombiano",
