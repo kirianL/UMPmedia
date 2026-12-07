@@ -4,12 +4,17 @@ import Image from "next/image";
 import Link from "next/link";
 import { PiArrowUpRightBold } from "react-icons/pi";
 import { useLanguage } from "@/components/providers/language-provider";
+import { cn } from "@/lib/utils";
 
 const INSTAGRAM_URL = "https://www.instagram.com/umpmediacr";
 
 /* Curated from public/assets/ig-ump/ (2026). All sources are portrait
    (3:4 or 4:5), so the fixed 3:4 frame barely crops. */
-const PHOTOS = [
+const PHOTOS: Array<{
+  src: string;
+  objectPosition?: string;
+  alt: { es: string; en: string };
+}> = [
   {
     src: "/assets/ig-ump/eventos-comunidad/2026-08-20_22-10-40_UTC_1.jpg",
     alt: {
@@ -40,6 +45,7 @@ const PHOTOS = [
   },
   {
     src: "/assets/ig-ump/eventos-comunidad/2026-11-15_01-24-28_UTC_8.jpg",
+    objectPosition: "object-left",
     alt: {
       es: "Madre con su hijo en el mercado de Limón",
       en: "Mother and child at the Limón market",
@@ -90,7 +96,7 @@ export function StudioStrip() {
                 alt={photo.alt[locale]}
                 fill
                 sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 16vw"
-                className="object-cover"
+                className={cn("object-cover", photo.objectPosition)}
               />
             </li>
           ))}

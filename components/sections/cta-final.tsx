@@ -38,18 +38,13 @@ export function CTAFinal() {
               </span>
             </h2>
 
-            {/* Sub-headline Kicker */}
-            <p className="text-neutral-950 text-base sm:text-xl md:text-2xl font-bold tracking-tight mb-2 sm:mb-3">
-              {t.ctaFinal.kicker}
-            </p>
-
             {/* Narrative Description */}
-            <p className="text-neutral-600 text-sm sm:text-lg md:text-xl font-normal max-w-xl mx-auto leading-relaxed mb-8 sm:mb-12 text-pretty px-2">
+            <p className="text-neutral-600 text-sm sm:text-lg md:text-xl font-normal max-w-xl mx-auto leading-relaxed mb-8 sm:mb-10 text-pretty px-2">
               {t.ctaFinal.description}
             </p>
 
-            {/* Main Action Buttons */}
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 w-full max-w-xs sm:max-w-none mx-auto mb-8 sm:mb-12">
+            {/* Primary Action Button */}
+            <div className="flex justify-center w-full max-w-xs sm:max-w-none mx-auto mb-8 sm:mb-12">
               <SlotButton
                 href="/contact"
                 variant="primary"
@@ -60,15 +55,6 @@ export function CTAFinal() {
                 className="w-full sm:w-auto rounded-full px-8 py-3.5 sm:py-4 uppercase tracking-wider text-xs sm:text-sm font-bold shadow-sm active:scale-[0.98]"
               >
                 {t.ctaFinal.startCta}
-              </SlotButton>
-
-              <SlotButton
-                href="/portfolio"
-                variant="secondary"
-                size="lg"
-                className="w-full sm:w-auto rounded-full px-8 py-3.5 sm:py-4 uppercase tracking-wider text-xs sm:text-sm font-bold border-neutral-200/80 bg-neutral-50 hover:bg-neutral-100 hover:border-neutral-300 shadow-sm active:scale-[0.98]"
-              >
-                {t.ctaFinal.worksCta}
               </SlotButton>
             </div>
 
@@ -81,12 +67,12 @@ export function CTAFinal() {
               <button
                 type="button"
                 onClick={handleCopyEmail}
-                className="group inline-flex items-center justify-between gap-2.5 sm:gap-3 px-4 sm:px-5 py-2.5 sm:py-3 rounded-2xl bg-neutral-50 border border-neutral-200/80 hover:border-neutral-300 hover:bg-white transition-[border-color,background-color,transform] duration-200 cursor-pointer active:scale-[0.98] w-full max-w-[340px] sm:max-w-md shadow-2xs"
+                className="group inline-flex items-center justify-between gap-2.5 sm:gap-3 px-4 sm:px-5 py-2.5 sm:py-3 rounded-2xl bg-neutral-50 border border-neutral-200/80 [@media(hover:hover)_and_(pointer:fine)]:hover:border-neutral-300 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-white transition-[border-color,background-color,transform] duration-200 cursor-pointer active:scale-[0.98] w-full max-w-[340px] sm:max-w-md shadow-2xs"
               >
                 <span className="text-neutral-900 font-medium text-xs sm:text-sm truncate min-w-0 text-left select-all">
                   {email}
                 </span>
-                <span className="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-neutral-200/60 text-[11px] font-semibold text-neutral-600 group-hover:bg-neutral-100 group-hover:text-neutral-950 transition-colors">
+                <span className="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-neutral-200/60 text-[11px] font-semibold text-neutral-600 [@media(hover:hover)_and_(pointer:fine)]:group-hover:bg-neutral-100 [@media(hover:hover)_and_(pointer:fine)]:group-hover:text-neutral-950 transition-colors">
                   {copied ? <PiCheck size={13} className="text-emerald-600 stroke-[3]" /> : <PiCopy size={13} />}
                   <span className="overflow-hidden py-0.5 inline-block">
                     <SlotText

@@ -4,7 +4,7 @@ import { ServicesContent } from "@/components/pages/services-content";
 export const metadata: Metadata = {
   title: "Servicios de producción audiovisual | Ultimate Media Productions",
   description:
-    "Productora audiovisual integral en Costa Rica: comerciales, contenido recurrente para marcas, cobertura de eventos en vivo, tomas aéreas con drone, postproducción y fotografía comercial.",
+    "Productora audiovisual en Costa Rica: comerciales, contenido mensual para marcas, cobertura de eventos en vivo, drone 4K, postproducción, diseño gráfico y manejo de redes.",
 };
 
 export default function ServicesPage() {

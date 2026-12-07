@@ -4,7 +4,7 @@ import { AboutContent } from "@/components/pages/about-content";
 export const metadata: Metadata = {
   title: "Nosotros | Ultimate Media Productions - Desde Limón para el Mundo",
   description:
-    "Conoce la historia de Ultimate Media Productions. Nacimos en Limón en 2026 con una misión: crear narrativa audiovisual auténtica y de calidad obsesiva.",
+    "Ultimate Media Productions: estudio de producción audiovisual en Limón, Costa Rica. Comerciales, series, eventos y contenido para marcas.",
 };
 
 export default function AboutPage() {

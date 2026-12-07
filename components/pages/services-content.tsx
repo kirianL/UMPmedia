@@ -1,11 +1,11 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
 import { CTAFinal } from "@/components/sections/cta-final";
 import { PageHeader } from "@/components/ui/page-header";
 import { PhotoPrintStack } from "@/components/ui/photo-print-stack";
+import { ServiceMediaGallery } from "@/components/ui/service-media-gallery";
 import { SlotButton } from "@/components/ui/slot-button";
 import {
   Accordion,
@@ -13,43 +13,136 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { PiArrowRightBold, PiClockBold } from "react-icons/pi";
+import { PiArrowRightBold } from "react-icons/pi";
 import { useLanguage } from "@/components/providers/language-provider";
 import { cn } from "@/lib/utils";
+
+interface ServiceGalleryItem {
+  src: string;
+  objectPosition?: string;
+  fit?: "cover" | "contain";
+  backdrop?: string;
+  alt: {
+    es: string;
+    en: string;
+  };
+}
 
 interface ServiceMedia {
   id: string;
   imageSrc: string;
-  portfolioHref: string;
   objectPosition?: string;
+  gallery?: ServiceGalleryItem[];
 }
 
 const SERVICE_MEDIA: ServiceMedia[] = [
   {
     id: "audiovisual",
-    imageSrc: "/assets/images/Panasonic HC-X1000/Panasonic HC-X1000-detalles.jpeg",
-    portfolioHref: "/portfolio",
+    imageSrc: "/assets/ig-ump/producciones/2026-11-04_02-10-12_UTC_1.jpg",
+    objectPosition: "object-[center_35%]",
+    gallery: [
+      {
+        src: "/assets/ig-ump/producciones/2026-11-04_02-10-12_UTC_1.jpg",
+        objectPosition: "object-[center_35%]",
+        alt: {
+          es: "Equipo de producción con claqueta frente a la locación durante un rodaje de UMP",
+          en: "Production crew holding a clapperboard outside the location during a UMP shoot",
+        },
+      },
+      {
+        src: "/assets/ig-ump/producciones/2026-11-04_02-10-12_UTC_3.jpg",
+        objectPosition: "object-[center_20%]",
+        alt: {
+          es: "Invitado y miembro del equipo de UMP en el set de grabación",
+          en: "Guest and UMP crew member on the filming set",
+        },
+      },
+      {
+        src: "/assets/ig-ump/producciones/2026-11-04_02-10-12_UTC_4.jpg",
+        objectPosition: "object-[center_20%]",
+        alt: {
+          es: "Cámara de cine en estabilizador grabando una escena dentro del local",
+          en: "Cinema camera on a gimbal filming a scene inside the location",
+        },
+      },
+      {
+        src: "/assets/ig-ump/producciones/2026-11-04_02-10-12_UTC_5.jpg",
+        objectPosition: "object-center",
+        alt: {
+          es: "Toma sobre el hombro durante el rodaje de una escena en locación",
+          en: "Over-the-shoulder camera framing during a scene shoot on location",
+        },
+      },
+      {
+        src: "/assets/ig-ump/producciones/2026-11-04_02-10-12_UTC_2.jpg",
+        objectPosition: "object-[center_20%]",
+        alt: {
+          es: "Elenco y equipo técnico reunidos en locación durante el rodaje",
+          en: "Cast and production crew gathered on location during the shoot",
+        },
+      },
+    ],
   },
   {
     id: "social-content",
-    imageSrc: "/assets/ig-ump/producciones/2026-11-23_21-34-49_UTC_1.jpg",
-    portfolioHref: "/portfolio",
-    objectPosition: "object-[center_45%]",
+    imageSrc: "/assets/news/diputada-kristel-ward/2026-08-25_22-52-55_UTC_6.jpg",
+    objectPosition: "object-[center_65%]",
   },
   {
     id: "events-streaming",
-    imageSrc: "/assets/images/YOLOLIV YoloBox Extreme/YOLOLIV YoloBox Extreme detalles 2.jpeg",
-    portfolioHref: "/portfolio",
+    imageSrc: "/assets/ig-ump/eventos-comunidad/2026-11-27_18-02-09_UTC_1.jpg",
+    objectPosition: "object-top",
   },
   {
     id: "drone-post",
     imageSrc: "/assets/images/DJI Mini 3 Pro/DJI Mini 3 Pro Detalles.jpeg",
-    portfolioHref: "/portfolio",
   },
   {
-    id: "photo-branding",
+    id: "design-social",
     imageSrc: "/portfolio/Branding/SazonColombiano/image.png",
-    portfolioHref: "/portfolio/sazon-colombiano",
+    gallery: [
+      {
+        src: "/portfolio/Branding/SazonColombiano/image.png",
+        objectPosition: "object-center",
+        alt: {
+          es: "Empaque y presentación visual de producto para Sazón Colombiano",
+          en: "Packaging and visual product presentation for Sazón Colombiano",
+        },
+      },
+      {
+        src: "/portfolio/Branding/SazonColombiano/image copy 2.png",
+        objectPosition: "object-center",
+        alt: {
+          es: "Aplicaciones gráficas, pines, posavasos y etiquetas de Sazón Colombiano",
+          en: "Graphic brand applications, pins, coasters and tags for Sazón Colombiano",
+        },
+      },
+      {
+        src: "/portfolio/Branding/SazonColombiano/image copy 3.png",
+        objectPosition: "object-center",
+        alt: {
+          es: "Uniforme, tarjeta de fidelidad y piezas impresas de Sazón Colombiano",
+          en: "Branded shirt, loyalty card and print pieces for Sazón Colombiano",
+        },
+      },
+      {
+        src: "/portfolio/Branding/SazonColombiano/image copy.png",
+        fit: "contain",
+        backdrop: "linear-gradient(90deg, #FDD303 50%, #F3B929 50%)",
+        alt: {
+          es: "Comparativa de rebranding antes y después para Sazón Colombiano",
+          en: "Before and after rebranding comparison for Sazón Colombiano",
+        },
+      },
+      {
+        src: "/portfolio/Branding/SazonColombiano/SazonColombiano.jpeg",
+        objectPosition: "object-center",
+        alt: {
+          es: "Logotipo e identidad principal diseñada para Sazón Colombiano",
+          en: "Primary logo lockup and brand identity for Sazón Colombiano",
+        },
+      },
+    ],
   },
 ];
 
@@ -119,76 +212,62 @@ export function ServicesContent() {
             {services.map((service, index) => (
               <article
                 key={service.id}
-                className="group grid grid-cols-1 gap-8 border-b border-neutral-200 py-10 last:border-b-0 last:pb-4 sm:py-12 md:grid-cols-2 md:gap-12 lg:gap-16"
+                className="grid grid-cols-1 gap-6 border-b border-neutral-200 py-10 last:border-b-0 last:pb-4 sm:py-12 md:grid-cols-12 md:items-center md:gap-10 lg:gap-14"
               >
-                <Link
-                  href={service.portfolioHref}
-                  aria-label={`${t.showcase.cta}: ${service.title}`}
-                  className="block rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950 focus-visible:ring-offset-2 focus-visible:ring-offset-[#f6f6f3]"
-                >
-                  <div className="relative aspect-[16/10] w-full overflow-hidden rounded-lg bg-neutral-100">
-                    <Image
-                      src={service.imageSrc}
-                      alt={service.imageAlt}
-                      fill
-                      sizes="(max-width: 768px) 100vw, 50vw"
-                      className={cn("object-cover", service.objectPosition)}
+                <div className="md:col-span-7">
+                  {service.gallery ? (
+                    <ServiceMediaGallery
+                      slides={service.gallery.map((item) => ({
+                        src: item.src,
+                        objectPosition: item.objectPosition,
+                        fit: item.fit,
+                        backdrop: item.backdrop,
+                        alt: item.alt[locale],
+                      }))}
+                      prevLabel={p.gallery.previousPhoto}
+                      nextLabel={p.gallery.nextPhoto}
+                      regionLabel={service.title}
+                      priorityFirst={index === 0}
                     />
-                  </div>
-                </Link>
+                  ) : (
+                    <div className="relative aspect-[16/10] w-full overflow-hidden rounded-lg bg-neutral-100 ring-1 ring-neutral-950/10">
+                      <Image
+                        src={service.imageSrc}
+                        alt={service.imageAlt}
+                        fill
+                        sizes="(max-width: 768px) 100vw, 58vw"
+                        className={cn("object-cover", service.objectPosition)}
+                      />
+                    </div>
+                  )}
+                </div>
 
                 <div
-                  className={
-                    index % 2 === 1
-                      ? "flex flex-col md:order-first"
-                      : "flex flex-col"
-                  }
+                  className={cn(
+                    "flex flex-col md:col-span-5",
+                    index % 2 === 1 && "md:order-first"
+                  )}
                 >
-                  <div className="mb-8 space-y-4">
-                    <div>
-                      <h2 className="text-2xl font-black leading-tight tracking-tight text-neutral-950 sm:text-3xl">
-                        {service.title}
-                      </h2>
-                      <p className="mt-1 text-xs font-semibold text-emerald-700 sm:text-sm">
-                        {service.subtitle}
-                      </p>
-                    </div>
+                  <h2 className="text-2xl font-black leading-tight tracking-tight text-neutral-950 sm:text-3xl">
+                    {service.title}
+                  </h2>
 
-                    <p className="text-sm font-normal leading-relaxed text-neutral-600 sm:text-base">
-                      {service.description}
-                    </p>
+                  <p className="mt-3 text-sm font-normal leading-relaxed text-neutral-600 sm:text-base">
+                    {service.description}
+                  </p>
 
-                    <div className="flex flex-wrap items-center gap-1.5 border-y border-neutral-200 py-4 font-mono text-xs text-neutral-500 sm:text-sm">
-                      <PiClockBold size={13} className="text-neutral-400" />
-                      <span>
-                        {p.deliveryPrefix} {service.delivery}
+                  <div className="mt-4 flex flex-wrap gap-1.5">
+                    {service.features.map((feat) => (
+                      <span
+                        key={feat}
+                        className="inline-flex items-center rounded-md border border-neutral-200/80 bg-neutral-200/45 px-2.5 py-1 text-xs font-medium text-neutral-800"
+                      >
+                        {feat}
                       </span>
-                    </div>
-
-                    <div className="space-y-3 pt-2">
-                      <span className="block text-[11px] font-mono font-semibold uppercase tracking-widest text-neutral-400">
-                        {p.deliverablesLabel}
-                      </span>
-                      <ul className="space-y-2.5">
-                        {service.features.map((feat, i) => (
-                          <li
-                            key={i}
-                            className="flex items-start gap-2.5 text-xs leading-snug text-neutral-700 sm:text-sm"
-                          >
-                            <span
-                              aria-hidden="true"
-                              className="shrink-0 text-neutral-400"
-                            >
-                              -
-                            </span>
-                            <span>{feat}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
+                    ))}
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-x-6 gap-y-3 pt-2">
+                  <div className="mt-6">
                     <SlotButton
                       href={`https://wa.me/50670609325?text=${encodeURIComponent(service.whatsappMessage)}`}
                       variant="primary"
@@ -198,18 +277,6 @@ export function ServicesContent() {
                     >
                       {service.cta}
                     </SlotButton>
-
-                    <Link
-                      href="/portfolio"
-                      className="group/link inline-flex items-center gap-1.5 rounded-sm text-sm font-semibold text-neutral-950 underline-offset-4 transition-colors duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950 focus-visible:ring-offset-2 focus-visible:ring-offset-[#f6f6f3] motion-reduce:transition-none [@media(hover:hover)_and_(pointer:fine)]:hover:underline"
-                    >
-                      {t.showcase.cta}
-                      <PiArrowRightBold
-                        size={13}
-                        aria-hidden="true"
-                        className="transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none motion-safe:[@media(hover:hover)_and_(pointer:fine)]:group-hover/link:translate-x-0.5"
-                      />
-                    </Link>
                   </div>
                 </div>
               </article>
@@ -278,13 +345,10 @@ export function ServicesContent() {
 
       <section className="border-t border-neutral-200/60 bg-white px-6 py-14 sm:px-8 sm:py-20 md:py-24 lg:px-12">
         <div className="mx-auto max-w-3xl">
-          <div className="mb-8 text-center sm:mb-12">
+          <div className="mb-8 text-center sm:mb-10">
             <h2 className="text-3xl font-black leading-tight tracking-tight text-neutral-950 sm:text-4xl md:text-5xl">
               {t.faq.title} {t.faq.titleAccent}
             </h2>
-            <p className="mx-auto mt-2.5 max-w-lg text-sm font-normal text-neutral-600 sm:text-base">
-              {t.faq.description}
-            </p>
           </div>
 
           <Accordion type="single" collapsible className="w-full space-y-3">

@@ -32,7 +32,7 @@ export const en: Dictionary = {
     headlineLineTwo: "PRODUCTION",
     headlineLineThree: "THAT GROWS YOUR",
     headlineAccent: "BRAND",
-    subtext: "Professional productions, monthly brand content and digital platforms, produced by one team in Limón.",
+    subtext: "Video, monthly content and websites for brands, made by one team in Limón.",
     quoteCta: "GET MY QUOTE",
     portfolioCta: "SEE REAL CLIENT WORK",
     clientsLabel: "BRANDS THAT TRUST US",
@@ -41,9 +41,7 @@ export const en: Dictionary = {
   aboutTeaser: {
     title: "Caribbean culture,",
     titleAccent: "global standard",
-    lead: "We produce commercials, series and monthly content in Limón for Costa Rican brands, ready to publish.",
-    body: "One team writes, shoots, edits and publishes. Your project reaches social media or the web with a single point of contact, with no hand-offs between vendors.",
-    cta: "Meet the team",
+    lead: "One team writes, shoots, edits and delivers commercials, series and brand content from Limón.",
     caption: "On-location shoot",
     location: "Limón, Costa Rica",
   },
@@ -57,7 +55,7 @@ export const en: Dictionary = {
     title: "Our",
     titleAccent: "reach",
     description:
-      "Organic views and plays from UMP's own accounts over the last 28 days.",
+      "Organic views across UMP's own accounts over the last 28 days.",
     stats: [
       {
         label: "Instagram",
@@ -118,34 +116,29 @@ export const en: Dictionary = {
   },
 
   whyUmp: {
-    title: "Why",
-    titleAccent: "choose UMP?",
-    description:
-      "Video, monthly social content and websites, with the same team from start to finish.",
+    title: "What we produce",
+    cta: "View services",
     items: [
       {
-        category: "Audiovisual Production",
-        title: "Commercials, reels and event coverage",
+        title: "Commercial shoots",
         description:
-          "Shooting, editing and color in one workflow. We deliver pieces for campaigns, social media and portfolios.",
-        linkText: "View video work",
-        imageAlt: "Illustration of an audiovisual production clapperboard",
+          "Direction, 4K camera, lighting and editing for brands and narrative work.",
+        imageAlt:
+          "UMP director guiding an on-location shoot with a reflector by the coast in Limón",
       },
       {
-        category: "Social Media & Content",
-        title: "Monthly content, published without improvising",
+        title: "Brand content",
         description:
-          "Monthly calendar, shooting and editing, with vertical formats made for Instagram and TikTok.",
-        linkText: "View services",
-        imageAlt: "Illustration of social media interaction and reach",
+          "Monthly reels and campaigns filmed in studio or at your location.",
+        imageAlt:
+          "Filming inside the UMP studio with green screen and LED panel lighting",
       },
       {
-        category: "Digital Solutions",
-        title: "Websites built to request quotes",
+        title: "Studio photography",
         description:
-          "Landing pages and corporate websites with forms and WhatsApp, fast-loading and clearly structured.",
-        linkText: "View services",
-        imageAlt: "Illustration of web development and digital solutions",
+          "Portraits, product shoots and event coverage delivered ready to publish.",
+        imageAlt:
+          "Studio editorial portrait with controlled lighting at UMP",
       },
     ],
   },
@@ -153,35 +146,23 @@ export const en: Dictionary = {
   showcase: {
     title: "Productions that",
     titleAccent: "leave a mark",
-    description:
-      "Four recent pieces: an equipment demo, a podcast, a real estate walkthrough and a series for social media.",
-    cta: "View full portfolio",
-    productionLabel: "UMP Production",
-    details: "View details",
+    cta: "View portfolio",
     projects: [
       {
         title: "Panasonic HC-X Series Review",
         category: "Product presentation",
-        description:
-          "Studio demo of Panasonic equipment, with detail shots made for spec sheets and social media.",
       },
       {
         title: "The Power of Music Podcast",
         category: "Podcast",
-        description:
-          "Multicam podcast on an acoustic set, with audio for episodes and vertical cuts ready to publish.",
       },
       {
         title: "Real Estate Commercial and Drone",
         category: "Real estate advertising",
-        description:
-          "Aerial and ground walkthrough of a property, edited as a commercial piece for listings and social media.",
       },
       {
         title: "Social Media Content",
         category: "Social content",
-        description:
-          "Segments with a studio host and on-screen graphics, ready to publish on the brand's account.",
       },
     ],
   },
@@ -190,7 +171,7 @@ export const en: Dictionary = {
     title: "The",
     titleAccent: "team",
     description:
-      "Direction, video production and web development. Three people, no layers of middlemen.",
+      "Direction, video production, photography, design and web development with one team.",
     cta: "Learn more about us",
     members: [
       { name: "Fabián Acuña", role: "General Director & Founder" },
@@ -209,11 +190,9 @@ export const en: Dictionary = {
   ctaFinal: {
     title: "Your next video,",
     titleAccent: "ready to publish.",
-    kicker: "Video, social and web under one team.",
     description:
-      "Tell us what you need to shoot or publish. We will send a proposal with scope, dates and deliverables.",
+      "Tell us what you want to produce and we will send a clear proposal.",
     startCta: "Tell us about your project",
-    worksCta: "See client work",
     emailLabel: "Or email us directly",
     copy: "Copy",
     copied: "Copied",
@@ -222,29 +201,26 @@ export const en: Dictionary = {
   faq: {
     title: "Frequently",
     titleAccent: "asked questions",
-    description:
-      "Everything you need to know before starting your production or digital project with us.",
     items: [
       {
-        question: "How does the work process go?",
+        question: "How does the process work?",
         answer:
-          "We start with a short conversation to define goals and scope. We present a proposal with dates and deliverables. Once approved, we schedule production, move through reviews and deliver the final files.",
+          "We define goals and scope on a short call, send a proposal with dates and deliverables, and shoot with review rounds through final delivery.",
       },
       {
         question: "Do you work only in Limón or across Costa Rica?",
         answer:
-          "Our main office is in Limón, but we produce, shoot and cover events throughout the country (Greater Metropolitan Area, Guanacaste, Puntarenas and the southern zone). Web development and digital solution projects are managed and delivered remotely for national and international clients.",
+          "Our studio is in Limón, and we shoot and cover events nationwide. Digital projects are also delivered remotely.",
       },
       {
         question: "When do I receive the final files?",
         answer:
-          "Each service sets its delivery date before production. For staged projects and monthly plans, delivery follows the agreed calendar and is reviewed at each stage.",
+          "We lock delivery dates before shooting. Monthly plans ship in scheduled batches.",
       },
       {
-        question:
-          "Can a package be customized to my brand's specific needs?",
+        question: "Can you tailor a package to my brand?",
         answer:
-          "Of course. Every brand has different requirements and stages. If you need more videos in your social plan, drone shots in an event coverage or an online store integrated into your website, we design a modular proposal tailored to your scope and goals.",
+          "Yes. We build a custom scope based on the videos, photos, drone work or shoot days you need.",
       },
     ],
   },
@@ -253,21 +229,10 @@ export const en: Dictionary = {
     title: "About us.",
     eyebrow: "About us",
     statementBold: "We are a studio in Limón.",
-    statementRest: "We produce series, commercials and monthly content for brands across Costa Rica.",
-    intro:
-      "We combine video production, social content and web development in one team, so your project keeps moving without changing vendors halfway.",
-    context:
-      "Real work for real clients: DN Express, Pollo Kerrico and Soda El Patty on content, JD Hustle and Kenyari on music, and the series Buscando al dealer and La Family.",
-    bannerEyebrow: "Cinematic Production",
-    bannerTitle:
-      "Ultimate Media Productions | Audiovisual Studio & Nationwide Coverage",
-    bannerAlt: "Ultimate Media Productions cinema rig",
-    storyEyebrow: "Journey & Origins",
+    statementRest:
+      "We produce commercials, series and brand content across Costa Rica with one team.",
     storyLead:
-      "We have given visibility to Limón's talent and stories, taking Caribbean identity to new audiences. Our series, coverage and brand content start here and publish nationwide.",
-    storyBody:
-      "Today we are still in Limón, with the same team and one clear idea: every project should feel Caribbean and look professional on any screen.",
-    teamEyebrow: "Creative Team & Founders",
+      "We bring Caribbean stories, brands and talent to the screen with in-house production from start to finish. Everything starts in Limón and ships ready for any platform.",
     team: [
       {
         name: "Fabián Acuña",
@@ -285,48 +250,61 @@ export const en: Dictionary = {
     stats: [
       {
         value: "150+",
-        label: "Productions, shoots and coverage completed successfully",
+        label: "Completed productions",
       },
       {
         value: "30+",
-        label: "Brands, institutions and creators who trust us",
+        label: "Brands and creators",
       },
       {
         value: "98%",
-        label: "Satisfaction and loyalty rate among returning clients",
+        label: "Returning clients",
       },
       {
         value: "4K/6K",
-        label: "Cinematic RAW, ACES and broadcast audio standard",
+        label: "4K cinema and broadcast audio",
       },
     ],
     approachTitle: "Made in Limón,",
-    approachTitleAccent: "created for the world",
+    approachTitleAccent: "for all of Costa Rica.",
     approachBody:
-      "Fabián directs, Eymar produces and Kirian develops. Three people coordinate your video, your content and your website from start to finish.",
-    approachCta: "See client work",
+      "We operate from the Caribbean with our own studio and a full crew across production, photography, design and web. We travel to any province to film, cover events or build your brand.",
+    approachFacts: [
+      { label: "Base", value: "Limón, CR" },
+      { label: "Coverage", value: "All 7 provinces" },
+      { label: "Format", value: "On-site & remote" },
+    ],
     mapAlt: "Map of Costa Rica with Limón highlighted in green",
     clientsTitle: "Our clients",
     clientsYears: "(2016–25©)",
-    essenceEyebrow: "Our Essence",
-    essenceTitle: "Caribbean roots, global standard.",
+    essenceTitle: "On set",
     principles: [
       {
-        title: "Radical authenticity",
-        description:
-          "We create from what is real. Every frame and story faithfully represents the brand and the cultural environment it comes from, avoiding tourist clichés.",
+        title: "On-set direction",
+        description: "Planning and filming with our own crew.",
+        imageAlt: "UMP crew member holding the clapperboard on set",
       },
       {
-        title: "Obsessive quality",
-        description:
-          "We care about lighting, color grading in ACES space and broadcast acoustics. If a detail does not add to the final impact of the piece, it does not ship.",
+        title: "Camera and sound",
+        description: "4K optics, lighting and direct audio.",
+        imageAlt: "UMP cinema camera rig with 50mm T1.5 lens on location",
       },
       {
-        title: "Story first",
-        description:
-          "Technology supports, but the story leads. Every project starts from a clear strategic intent to turn viewers into allies.",
+        title: "One crew",
+        description: "Direct coordination through final delivery.",
+        imageAlt: "UMP crew member coordinating a shoot over radio",
       },
     ],
+    method: {
+      title: "How we work at UMP",
+      body: "We unite direction, audiovisual production and digital design in one team in Limón. Your brand stays consistent across commercials, social media and web without juggling separate vendors.",
+      diagramAria:
+        "Three-pillar UMP Venn diagram: strategy and direction, audiovisual production, and design and digital converging on your brand",
+      centerLabel: "YOUR BRAND",
+      topItems: ["STRATEGY", "DIRECTION"],
+      leftItems: ["COMMERCIALS", "4K PRODUCTION", "DRONE & COLOR", "LIVE EVENTS"],
+      rightItems: ["GRAPHIC DESIGN", "SOCIAL MEDIA", "PHOTOGRAPHY", "WEB DESIGN"],
+    },
   },
 
   servicesPage: {
@@ -334,9 +312,11 @@ export const en: Dictionary = {
     titleAccent: "built for",
     titleTail: "your brand.",
     intro:
-      "We are a full-service audiovisual production house. We plan, shoot and finish commercials, ongoing brand content, live broadcasts and studio photography with one team.",
-    deliveryPrefix: "Delivery:",
-    deliverablesLabel: "Deliverables:",
+      "Commercial video, monthly content, live events, graphic design and social media with one team in Limón.",
+    gallery: {
+      previousPhoto: "Previous photo",
+      nextPhoto: "Next photo",
+    },
     photoSessions: {
       eyebrow: "Photo sessions",
       title: "Studio portraits, ready to publish.",
@@ -350,88 +330,56 @@ export const en: Dictionary = {
     services: [
       {
         title: "Audiovisual production and commercials",
-        subtitle: "From concept to 4K final master",
-        delivery: "Per project, in stages",
         description:
-          "We produce commercials, brand films and narrative pieces with cinematography, controlled lighting and broadcast-grade sound.",
-        features: [
-          "Script and creative concept",
-          "4K cinematography and camera direction",
-          "On-set sound and lighting setup",
-          "Editing, color grading and final master",
-        ],
-        imageAlt: "Professional 4K Panasonic camera used in UMP audiovisual shoots",
-        cta: "Ask about audiovisual production",
+          "We film commercials, corporate videos, documentaries and fiction with our own 4K gear. We handle script, direction, lighting, direct audio, editing and final delivery ready for ads or screen.",
+        features: ["Script & direction", "4K shoot & sound", "Edit & color"],
+        imageAlt:
+          "Production crew holding a clapperboard on location during a UMP shoot",
+        cta: "Quote production",
         whatsappMessage:
-          "Hi UMP, I would like to ask about audiovisual or commercial production",
+          "Hi UMP, I would like a quote for audiovisual production",
       },
       {
-        title: "Monthly brand and social video",
-        subtitle: "Recurring shoots and ready-to-post pieces",
-        delivery: "Monthly plan on an agreed calendar",
+        title: "Brand and social video",
         description:
-          "We produce consistent vertical videos, reels and campaign assets so your brand stays active with strong production value every week.",
-        features: [
-          "Monthly plan with 10 to 16 visual pieces",
-          "Scheduled shoots on location or in studio",
-          "Scripts structured for retention and clarity",
-          "Deliverables formatted for every platform",
-        ],
-        imageAlt: "Camera operator shooting on location with a 50mm cinema lens",
-        cta: "Ask about brand content",
+          "We schedule monthly shoots in our studio or at your location to film reels, promos and short clips. You receive 10 to 16 edited pieces formatted for Instagram, TikTok, Facebook and YouTube.",
+        features: ["10 to 16 pieces/mo", "Studio or on-site", "Vertical format"],
+        imageAlt: "Studio shoot at UMP with clapperboard and live monitor",
+        cta: "Quote monthly plan",
         whatsappMessage:
-          "Hi UMP, I would like to ask about recurring audiovisual content for my brand",
+          "Hi UMP, I would like a quote for a monthly brand content plan",
       },
       {
-        title: "Event coverage and live streaming",
-        subtitle: "Multi-camera production in real time",
-        delivery: "Live broadcast and post-event cut",
+        title: "Events and live streaming",
         description:
-          "We cover corporate, sports and cultural events with multi-camera switching, on-screen graphics and clean console audio.",
-        features: [
-          "Real-time multi-camera production",
-          "4K switching with graphics and live sound",
-          "Reliable multi-platform streaming",
-          "Edited recap and social highlights",
-        ],
-        imageAlt: "Multi-camera 4K live switching hardware for events and broadcasts",
-        cta: "Ask about live coverage",
+          "We cover sports, cultural and corporate events with multi-camera switching and direct audio feeds. We stream live to your platforms and deliver an edited recap ready to share.",
+        features: ["4K multicam", "Live streaming", "Edited recap"],
+        imageAlt: "Live sports event coverage at Estadio Juan Gobán in Limón",
+        cta: "Quote coverage",
         whatsappMessage:
-          "Hi UMP, I would like to ask about event coverage or live streaming",
+          "Hi UMP, I would like a quote for event coverage or live streaming",
       },
       {
-        title: "Aerial drone filming and post-production",
-        subtitle: "Aerial perspective and cinematic finish",
-        delivery: "Per flight session or edit project",
+        title: "4K drone and post-production",
         description:
-          "We capture stabilized 4K aerial footage and handle narrative editing, color grading and audio mixing for new shoots or existing footage.",
-        features: [
-          "Stabilized 4K aerial video and photography",
-          "Narrative editing and visual pacing",
-          "Color correction and grading",
-          "Audio mixing and final mastering",
-        ],
-        imageAlt: "DJI Mini 3 Pro drone for stabilized 4K aerial filming",
-        cta: "Ask about aerials or post-production",
+          "We shoot 4K aerial photo and video for hotels, real estate, construction sites and events across Costa Rica. We also edit existing footage with narrative cutting, color grading and audio mixing.",
+        features: ["Aerial video & photo", "Editing & color", "Audio mix"],
+        imageAlt:
+          "DJI Mini 3 Pro drone used for stabilized 4K aerial filming",
+        cta: "Quote drone & edit",
         whatsappMessage:
-          "Hi UMP, I would like to ask about aerial drone filming or post-production",
+          "Hi UMP, I would like a quote for aerial drone filming or post-production",
       },
       {
-        title: "Commercial photography and brand design",
-        subtitle: "Product shoots, portraits and visual identity",
-        delivery: "Per project, based on deliverables",
+        title: "Graphic design and social media",
         description:
-          "We produce product photography, corporate portraits and cohesive brand systems ready for campaigns, catalogs and digital channels.",
-        features: [
-          "Studio-lit product photography",
-          "Corporate and on-site portraits",
-          "Visual identity and graphic assets",
-          "Optimized files for web and print",
-        ],
-        imageAlt: "Commercial product photography and visual identity for Sazón Colombiano",
-        cta: "Ask about photography and branding",
+          "We create visual identity, packaging and graphic assets built for your business and campaigns. We also plan your editorial calendar, design posts and manage consistent publishing across your social channels.",
+        features: ["Visual identity", "Social graphics", "Calendar & management"],
+        imageAlt:
+          "Graphic design, visual identity and packaging created for Sazón Colombiano",
+        cta: "Quote design & social",
         whatsappMessage:
-          "Hi UMP, I would like to ask about commercial photography or brand design",
+          "Hi UMP, I would like a quote for graphic design and social media management",
       },
     ],
   },
@@ -476,7 +424,7 @@ export const en: Dictionary = {
     statementBold: "What we are shooting, releasing",
     statementRest: "and publishing from Limón.",
     context:
-      "Shoot notes, series launches, collaborations with brands and artists, and studio news from Limón.",
+      "Shoots, releases and studio updates from Limón.",
     empty: "New stories coming soon.",
     backToNews: "All news",
     aboutLabel: "About UMP",

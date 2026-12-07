@@ -45,8 +45,6 @@ export interface AboutTeaserDictionary {
   title: string;
   titleAccent: string;
   lead: string;
-  body: string;
-  cta: string;
   caption: string;
   location: string;
 }
@@ -85,17 +83,14 @@ export interface ClientsStatsDictionary {
 }
 
 export interface CapabilityCopy {
-  category: string;
   title: string;
   description: string;
-  linkText: string;
   imageAlt: string;
 }
 
 export interface WhyUmpDictionary {
   title: string;
-  titleAccent: string;
-  description: string;
+  cta: string;
   items: CapabilityCopy[];
 }
 
@@ -162,16 +157,12 @@ export interface CommunityCTADictionary {
 export interface ShowcaseProjectCopy {
   title: string;
   category: string;
-  description: string;
 }
 
 export interface ShowcaseDictionary {
   title: string;
   titleAccent: string;
-  description: string;
   cta: string;
-  productionLabel: string;
-  details: string;
   projects: ShowcaseProjectCopy[];
 }
 
@@ -203,10 +194,8 @@ export interface TestimonialsDictionary {
 export interface CtaFinalDictionary {
   title: string;
   titleAccent: string;
-  kicker: string;
   description: string;
   startCta: string;
-  worksCta: string;
   emailLabel: string;
   copy: string;
   copied: string;
@@ -222,7 +211,6 @@ export interface FaqItem {
 export interface FaqDictionary {
   title: string;
   titleAccent: string;
-  description: string;
   items: FaqItem[];
 }
 
@@ -241,6 +229,17 @@ export interface StatCopy {
 export interface PrincipleCopy {
   title: string;
   description: string;
+  imageAlt: string;
+}
+
+export interface AboutMethodCopy {
+  title: string;
+  body: string;
+  diagramAria: string;
+  centerLabel: string;
+  topItems: string[];
+  leftItems: string[];
+  rightItems: string[];
 }
 
 export interface AboutPageDictionary {
@@ -248,25 +247,17 @@ export interface AboutPageDictionary {
   eyebrow: string;
   statementBold: string;
   statementRest: string;
-  intro: string;
-  context: string;
-  bannerEyebrow: string;
-  bannerTitle: string;
-  bannerAlt: string;
-  storyEyebrow: string;
   storyLead: string;
-  storyBody: string;
-  teamEyebrow: string;
   team: TeamMemberCopy[];
   stats: StatCopy[];
+  method: AboutMethodCopy;
   approachTitle: string;
   approachTitleAccent: string;
   approachBody: string;
-  approachCta: string;
+  approachFacts: Array<{ label: string; value: string }>;
   mapAlt: string;
   clientsTitle: string;
   clientsYears: string;
-  essenceEyebrow: string;
   essenceTitle: string;
   principles: PrincipleCopy[];
 }
@@ -275,8 +266,6 @@ export interface AboutPageDictionary {
 
 export interface ServicePageBlock {
   title: string;
-  subtitle: string;
-  delivery: string;
   description: string;
   features: string[];
   imageAlt: string;
@@ -289,8 +278,10 @@ export interface ServicesPageDictionary {
   titleAccent: string;
   titleTail: string;
   intro: string;
-  deliveryPrefix: string;
-  deliverablesLabel: string;
+  gallery: {
+    previousPhoto: string;
+    nextPhoto: string;
+  };
   photoSessions: PhotoSessionsDictionary;
   services: ServicePageBlock[];
 }

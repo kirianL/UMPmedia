@@ -1,8 +1,6 @@
 "use client";
 
 import { useRef, useEffect } from "react";
-import { PiArrowRightBold } from "react-icons/pi";
-import { SlotButton } from "@/components/ui/slot-button";
 import { useLanguage } from "@/components/providers/language-provider";
 
 export function AboutTeaser() {
@@ -43,27 +41,9 @@ export function AboutTeaser() {
               </h2>
             </div>
 
-            <div className="space-y-5">
-              <p className="text-lg sm:text-xl md:text-2xl text-neutral-950 font-medium leading-snug">
-                {t.aboutTeaser.lead}
-              </p>
-              
-              <p className="text-sm sm:text-base text-neutral-600 leading-relaxed font-normal max-w-xl">
-                {t.aboutTeaser.body}
-              </p>
-
-              <div className="pt-3">
-                <SlotButton
-                  href="/about"
-                  variant="primary"
-                  className="rounded-full bg-neutral-950 text-white hover:bg-neutral-800 font-medium text-xs sm:text-sm px-6 py-3 normal-case tracking-tight shadow-xs"
-                  icon={<PiArrowRightBold size={13} />}
-                  iconPosition="right"
-                >
-                  {t.aboutTeaser.cta}
-                </SlotButton>
-              </div>
-            </div>
+            <p className="text-lg sm:text-xl md:text-2xl text-neutral-950 font-medium leading-snug">
+              {t.aboutTeaser.lead}
+            </p>
           </div>
 
           {/* Clean Architectural Video Showcase Column */}
