@@ -83,10 +83,6 @@ export function WhyUMP() {
               </div>
 
               <div className="space-y-2 md:col-span-6">
-                <span className="text-xs font-mono uppercase tracking-wider text-emerald-600 font-semibold block">
-                  {cap.category}
-                </span>
-
                 <h3 className="text-xl sm:text-2xl font-bold text-neutral-950 tracking-tight leading-snug">
                   {cap.title}
                 </h3>

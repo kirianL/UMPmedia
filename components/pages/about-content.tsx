@@ -89,10 +89,7 @@ export function AboutContent() {
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-black/10 pointer-events-none" />
             
-            <div className="absolute bottom-6 sm:bottom-8 left-6 sm:left-10 z-10 text-white space-y-1">
-              <span className="text-[11px] font-mono uppercase tracking-widest text-emerald-400 font-bold block">
-                {p.bannerEyebrow}
-              </span>
+            <div className="absolute bottom-6 sm:bottom-8 left-6 sm:left-10 z-10 text-white">
               <p className="text-sm sm:text-base font-medium text-white/90">
                 {p.bannerTitle}
               </p>
@@ -416,9 +413,6 @@ export function AboutContent() {
             transition={{ duration: 0.35, ease: [0.23, 1, 0.32, 1] }}
             className="mb-10 sm:mb-12"
           >
-            <span className="text-xs font-mono uppercase tracking-widest text-neutral-400 font-semibold block mb-2">
-              {p.essenceEyebrow}
-            </span>
             <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-neutral-950">
               {p.essenceTitle}
             </h2>

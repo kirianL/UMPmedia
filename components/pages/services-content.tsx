@@ -241,9 +241,6 @@ export function ServicesContent() {
         <div className="mx-auto max-w-[1360px]">
           <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
             <div className="max-w-xl space-y-3">
-              <span className="block text-[11px] font-mono font-semibold uppercase tracking-widest text-neutral-500">
-                {p.photoSessions.eyebrow}
-              </span>
               <h2 className="text-2xl font-black leading-tight tracking-tight text-neutral-950 sm:text-3xl md:text-4xl">
                 {p.photoSessions.title}
               </h2>
